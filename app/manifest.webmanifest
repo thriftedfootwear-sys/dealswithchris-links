@@ -5,7 +5,7 @@
  "scope": "/app/",
  "display": "standalone",
  "background_color": "#F4F6FB",
- "theme_color": "#0E1B3D",
+ "theme_color": "#1E6BFF",
  "description": "Amazon promo codes checked every morning, deal bundles, Chris's picks and resell finds.",
  "icons": [
   {
