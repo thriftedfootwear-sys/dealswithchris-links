@@ -341,7 +341,7 @@ footer p{margin:4px auto;max-width:640px}
     <div class="rcpt" id="rcpt" hidden></div>
     <span class="preview">Preview</span>
     <h1>Used deals: <em>the same thing, for less than it usually sells for</em></h1>
-    <p>Consoles, games, cards and sneakers listed under their usual price. We check each one against today's prices and skip the likely fakes. Reselling? The profit math is in every card.</p>
+    <p>Sneakers, phones, consoles, games and cards listed under their usual price. We check each one against today's prices and skip the likely fakes. Reselling? The profit math is in every card.</p>
     <div class="stats" id="rstats"></div>
   </div>
   <div class="sh"><h2>Today's deals</h2><small id="rasof"></small></div>
@@ -577,7 +577,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1797027292',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1797029700',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
