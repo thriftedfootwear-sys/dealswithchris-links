@@ -194,7 +194,7 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone&&!localStorage.getItem('dwc_ios_x'))$('#ios').style.display='block';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // data
-fetch('deals.json?b=1796972184',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1796977572',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=j;const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>!x.ends||x.ends>now);
