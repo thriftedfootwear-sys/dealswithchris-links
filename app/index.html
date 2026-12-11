@@ -84,6 +84,37 @@ footer a{color:#fff}
 .player .bar>*{flex:1}
 .player .x{background:#fff;color:#000;border:3px solid #000;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tally{display:inline-block;margin:10px 0 0;background:var(--accent);color:#000;border:3px solid #000;border-radius:12px;padding:5px 12px;font-weight:700;font-size:13.5px;box-shadow:3px 3px 0 #000}
+.first{max-width:430px;margin:12px auto 0;text-align:left;background:var(--band);border:2px solid #000;border-radius:12px;padding:8px 12px;font-size:13px}
+.first summary{cursor:pointer;font-weight:700}
+.first ol{margin:8px 0 4px;padding-left:20px}.first li{margin:5px 0}.first p{margin:6px 0 2px;color:rgba(255,255,255,.9)}
+.alert{background:#fff;color:#000;border:3px solid #000;border-radius:14px;padding:10px 12px;margin:16px 0 0;box-shadow:4px 4px 0 #000;font-size:13.5px}
+.alert b{display:block;margin-bottom:6px}
+.jl{display:flex;flex-direction:column;gap:6px}
+.jump{text-align:left;background:var(--accent);color:#000;border:2px solid #000;border-radius:9px;padding:6px 9px;font-weight:700;font-size:13px;cursor:pointer}
+.bundles{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;-webkit-overflow-scrolling:touch}
+@media (min-width:560px){.bundles{grid-auto-columns:44%}}
+.bcard{scroll-snap-align:start;text-align:left;background:#fff;color:#000;border:3px solid #000;border-radius:16px;box-shadow:5px 5px 0 #000;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:5px;font-size:12.5px}
+.bcard .th{display:flex;gap:5px}
+.bcard .th img{width:46px;height:46px;object-fit:contain;border:2px solid #000;border-radius:8px;background:#fff}
+.bcard strong{font-size:16px}
+.bcard em{font-style:normal;color:#444}
+.bcard .pill2{align-self:flex-start}
+.pill2{display:inline-block;background:var(--accent);color:#000;border:2px solid #000;border-radius:999px;padding:0 7px;font-weight:700}
+.bar2{grid-column:1/-1;background:#fff;color:#000;border:3px solid #000;border-radius:14px;padding:10px 12px;box-shadow:4px 4px 0 #000;font-size:13.5px;display:flex;flex-direction:column;gap:8px}
+.bar2 h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.bar2 .x{background:none;border:0;font-size:22px;cursor:pointer;line-height:1;padding:0 4px}
+.bar2 small{color:#444}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1;min-width:118px;background:var(--accent);color:#000;border:2px solid #000;border-radius:10px;padding:8px 6px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:2px 2px 0 #000}
+.btns button.alt{background:#fff}
+.watch{display:flex;gap:6px}
+.watch input{flex:1;min-width:0;border:2px solid #000;border-radius:10px;padding:8px 9px;font-size:15px}
+.watch button{background:#000;color:#fff;border:2px solid #000;border-radius:10px;padding:0 14px;font-weight:700;cursor:pointer}
+.wchips{display:flex;gap:6px;flex-wrap:wrap}
+.wchip{background:var(--band);color:#fff;border:2px solid #000;border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer}
+.new{position:absolute;bottom:7px;right:7px;background:#ff4d6d;color:#fff;border:2px solid #000;border-radius:999px;font-weight:700;font-size:11px;padding:1px 8px}
+.save{color:var(--accent);font-weight:700}
 @media (prefers-reduced-motion:reduce){.card.flash{animation:none}.toast{transition:none}}
 </style>
 </head>
@@ -94,9 +125,18 @@ footer a{color:#fff}
   <h1>Promo codes that actually work</h1>
   <p class="sub">Every code is checked against Amazon's price each morning.</p>
   <div class="how"><span><b>1</b> Copy code</span><span><b>2</b> Get deal</span><span><b>3</b> Paste at checkout</span></div>
+  <p class="tally" id="tally" hidden></p>
+  <details class="first"><summary>First time using a promo code?</summary>
+    <ol><li>Tap <b>Get deal</b>. It copies the code for you and opens the item on Amazon.</li>
+    <li>Add the item to your cart and go to checkout.</li>
+    <li>Find the box for a <b>gift card or promotion code</b>, paste the code and tap <b>Apply</b>. You see the lower total before you pay.</li></ol>
+    <p>Codes are free to use. A code works on its own item. If one stops working, it ended early: try another deal.</p>
+  </details>
   <button class="install" id="install">Add DWC Deals to your home screen</button>
   <div class="ios" id="ios">Get the app: tap <b>Share</b>, then <b>Add to Home Screen</b>.<button aria-label="Close" id="iosx">×</button></div>
 </header>
+
+<div class="alert" id="alert" hidden></div>
 
 <section id="dropwrap" hidden>
   <h2>Today's top 5 <small id="asof"></small></h2>
@@ -104,10 +144,15 @@ footer a{color:#fff}
   <p class="disc">Paid links. I earn a commission when you buy, at no extra cost to you.</p>
 </section>
 
+<section id="bwrap" hidden>
+  <h2>Deal bundles <small>one code per item</small></h2>
+  <div class="bundles" id="bundles"></div>
+</section>
+
 <div class="tabs" role="tablist">
   <button class="tab" role="tab" data-tab="codes" aria-selected="true">Codes <span id="nc"></span></button>
   <button class="tab" role="tab" data-tab="picks" aria-selected="false">Chris's picks</button>
-  <button class="tab" role="tab" data-tab="saved" aria-selected="false">Saved <span id="ns"></span></button>
+  <button class="tab" role="tab" data-tab="saved" aria-selected="false">My list <span id="ns"></span></button>
 </div>
 <div class="tools">
   <input class="search" id="q" type="search" placeholder="Search deals (juicer, heater, toys...)" aria-label="Search deals">
@@ -132,24 +177,34 @@ footer a{color:#fff}
 <script>
 (()=>{
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>'$'+Number(n).toFixed(2), FRESH_H=30;
-let D={codes:[],picks:[]}, tab='codes', cat='All', q='';
-const saved=()=>{try{return JSON.parse(localStorage.getItem('dwc_saved')||'{}')}catch(e){return {}}};
-const setSaved=o=>{localStorage.setItem('dwc_saved',JSON.stringify(o));$('#ns').textContent=Object.keys(o).length?'('+Object.keys(o).length+')':''};
+const money=n=>'$'+Number(n).toFixed(2), FRESH_H=30, day=()=>new Date().toLocaleDateString('en-CA');
+let D={codes:[],picks:[],bundles:[]}, tab='codes', cat='All', q='', bundle=null, NEW=new Set();
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const saved=()=>ls('dwc_saved',{});
+const setSaved=o=>{put('dwc_saved',o);$('#ns').textContent=Object.keys(o).length?'('+Object.keys(o).length+')':''};
+const watch=()=>ls('dwc_watch',[]);
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
 const ends=s=>{if(!s)return'';const d=new Date(s+'Z');return isNaN(d)?'':'Code ends '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
 const all=()=>[...D.codes,...D.picks];
+const codeById=id=>D.codes.find(x=>x.id===id);
+const tot=L=>L.reduce((a,x)=>({now:a.now+x.now,was:a.was+x.was}),{now:0,was:0});
+const bItems=b=>b.ids.map(codeById).filter(Boolean);
+const liveBundles=()=>(D.bundles||[]).filter(b=>bItems(b).length>=2);
+const rx=w=>new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+const matches=t=>{const w=t.split(/\s+/).filter(Boolean).map(rx);return D.codes.filter(x=>w.every(r=>r.test(x.full||x.title)))};
+const codesText=L=>L.map(x=>`${x.title}: code ${x.code} (${x.pct}% off) ${x.link}`).join('\n');
 function card(x){
   const sv=!!saved()[x.id], gone=x._gone;
   let h=`<article class="card" id="${esc(x.id)}"><div class="ph"><img loading="lazy" src="${esc(x.img)}" alt="${esc(x.full||x.title)}">`;
   h+= x.kind==='code'?`<span class="badge">${esc(x.pct)}% off</span>`:`<span class="badge pick">Chris's pick</span>`;
-  h+=`<button class="heart" data-save="${esc(x.id)}" aria-pressed="${sv}" aria-label="${sv?'Remove from saved':'Save this deal'}">${sv?'♥':'♡'}</button>`;
+  h+=`<button class="heart" data-save="${esc(x.id)}" aria-pressed="${sv}" aria-label="${sv?'Remove from My list':'Add to My list'}">${sv?'♥':'♡'}</button>`;
   if(x.video&&!gone) h+=`<button class="play" data-play="${esc(x.id)}">▶ Watch</button>`;
+  if(NEW.has(x.id)&&!gone) h+=`<span class="new">New</span>`;
   h+=`</div><div class="meta"><div class="iname">${esc(x.title)}</div>`;
   if(gone){h+=`<div class="price">This code has ended. Saved so you can find it again.</div>`}
   else if(x.kind==='code'){
-    h+=`<div class="price"><b>${money(x.now)}</b> with code · <s>${money(x.was)}</s></div>`;
+    h+=`<div class="price"><b>${money(x.now)}</b> with code<br><s>${money(x.was)}</s> · <span class="save">save ${money(x.was-x.now)}</span></div>`;
     h+=`<div class="code"><b>${esc(x.code)}</b><button data-copy="${esc(x.code)}">Copy</button></div>`;
   } else h+=`<div class="price">See today's price on Amazon</div>`;
   h+=`<a class="go" href="${esc(x.link)}" target="_blank" rel="sponsored noopener" data-go="${esc(x.id)}">${x.kind==='code'?'Get deal':'See on Amazon'}</a>`;
@@ -157,27 +212,69 @@ function card(x){
   return h;
 }
 function list(){
-  if(tab==='saved'){const s=saved(),ids=new Set(all().map(x=>x.id));return Object.values(s).map(x=>ids.has(x.id)?all().find(y=>y.id===x.id):Object.assign({},x,{_gone:x.kind==='code'}))}
+  if(tab==='saved'){const s=saved();return Object.values(s).map(x=>codeById(x.id)||D.picks.find(y=>y.id===x.id)||Object.assign({},x,{_gone:x.kind==='code'}))}
+  if(tab==='codes'&&bundle){const b=(D.bundles||[]).find(y=>y.id===bundle);return b?bItems(b):[]}
   return D[tab]||[];
+}
+function headBar(L){
+  if(tab==='codes'&&bundle){const b=D.bundles.find(y=>y.id===bundle),s=tot(L);
+    return `<div class="bar2"><h3>${esc(b.name)}<button class="x" data-bx="1" aria-label="Close bundle, show all codes">×</button></h3>
+    <div>${L.length} deals: <b>${money(s.now)}</b> with codes, was <s>${money(s.was)}</s> <span class="pill2">save ${money(s.was-s.now)}</span></div>
+    <small>One code per item. Open each deal, then paste its code at checkout.</small>
+    <div class="btns"><button data-addall="1">Add all to My list</button><button class="alt" data-copyall="1">Copy all codes</button><button class="alt" data-bshare="1">Share bundle</button></div></div>`}
+  if(tab==='saved'){const live=L.filter(x=>x.kind==='code'&&!x._gone),s=tot(live),w=watch();
+    let h=`<div class="bar2"><h3>My list</h3>`;
+    h+=live.length?`<div>${live.length} deal${live.length>1?'s':''} with a code today: <b>${money(s.now)}</b>, was <s>${money(s.was)}</s> <span class="pill2">you save ${money(s.was-s.now)}</span></div>
+      <div class="btns"><button data-copyall="1">Copy all my codes</button></div>`:`<div>Tap ♡ on any deal to keep it here. Your list shows what you save.</div>`;
+    h+=`<div><b>Deal alerts.</b> Tell me when a code shows up for:</div>
+      <form class="watch" id="wform"><input id="win" placeholder="air fryer, AirPods, heater..." maxlength="40" aria-label="Product to watch for"><button>Add</button></form>`;
+    if(w.length)h+=`<div class="wchips">${w.map(t=>`<button class="wchip" data-unwatch="${esc(t)}" aria-label="Remove alert ${esc(t)}">${esc(t)} · ${matches(t).length} today ×</button>`).join('')}</div>`;
+    return h+`<small>Matches show at the top of the app when you open it. Codes are checked every morning.</small></div>`}
+  return '';
 }
 function render(){
   let L=list();
   const cats=['All',...new Set((D[tab]||[]).map(x=>x.cat).filter(Boolean))];
-  $('#chips').innerHTML=tab==='codes'&&cats.length>2?cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join(''):'';
-  if(cat!=='All'&&tab==='codes')L=L.filter(x=>x.cat===cat);
+  $('#chips').innerHTML=tab==='codes'&&!bundle&&cats.length>2?cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join(''):'';
+  if(cat!=='All'&&tab==='codes'&&!bundle)L=L.filter(x=>x.cat===cat);
   if(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean);L=L.filter(x=>w.every(t=>(x.full||x.title).toLowerCase().includes(t)))}
-  $('#grid').innerHTML=L.length?L.map(card).join(''):`<div class="empty">${tab==='saved'?'Tap ♡ on any deal to save it here.':tab==='codes'&&!D.codes.length?"Today's codes are being checked. Check back soon, or look at Chris's picks.":'Nothing matches that search.'}</div>`;
+  const empty=tab==='saved'?'':`<div class="empty">${tab==='codes'&&!D.codes.length?"Today's codes are being checked. Check back soon, or look at Chris's picks.":'Nothing matches that search.'}</div>`;
+  $('#grid').innerHTML=headBar(L)+(L.length?L.map(card).join(''):empty);
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
   const top=D.codes.slice(0,5);$('#dropwrap').hidden=!top.length;$('#drop').innerHTML=top.map(card).join('').replace(/<article class="card" id="/g,'<article class="card" data-top-id="');
 }
+function renderTop(){
+  const s=tot(D.codes);
+  $('#tally').hidden=!D.codes.length;
+  $('#tally').textContent=`${D.codes.length} codes today · ${money(s.was-s.now)} off in total`+(NEW.size?` · ${NEW.size} new for you`:'');
+  const BL=liveBundles();$('#bwrap').hidden=!BL.length;
+  $('#bundles').innerHTML=BL.map(b=>{const I=bItems(b),t=tot(I);return `<button class="bcard" data-bundle="${esc(b.id)}"><span class="th">${I.slice(0,4).map(x=>`<img src="${esc(x.img)}" alt="" loading="lazy">`).join('')}</span>
+    <strong>${esc(b.name)}</strong><em>${esc(b.blurb)}</em><span>${I.length} deals · ${money(t.now)} with codes</span><span class="pill2">save ${money(t.was-t.now)}</span></button>`}).join('');
+  const hits=watch().map(t=>[t,matches(t)]).filter(h=>h[1].length);
+  $('#alert').hidden=!hits.length;
+  $('#alert').innerHTML=hits.length?`<b>Your deal alerts found ${hits.reduce((a,h)=>a+h[1].length,0)} code${hits.reduce((a,h)=>a+h[1].length,0)>1?'s':''} today</b><div class="jl">${hits.flatMap(([t,m])=>m.slice(0,3).map(x=>`<button class="jump" data-jump="${esc(x.id)}">${esc(t)}: ${esc(x.title)} · ${esc(x.pct)}% off${NEW.has(x.id)?' · new':''}</button>`)).join('')}</div>`:'';
+}
+function jump(id){const x=all().find(y=>y.id===id);if(!x)return;tab=x.kind==='code'?'codes':'picks';cat='All';bundle=null;q='';$('#q').value='';render();
+  const el=document.getElementById(id);if(el){el.scrollIntoView({block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}
+function openBundle(id){bundle=id;tab='codes';cat='All';q='';$('#q').value='';render();$('.tabs').scrollIntoView({block:'start'})}
+function route(){const h=decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith('b-')&&liveBundles().some(b=>b.id===h.slice(2)))openBundle(h.slice(2));else if(h)jump(h)}
 function find(id){return all().find(x=>x.id===id)||saved()[id]}
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,a');if(!t)return;
-  if(t.dataset.tab){tab=t.dataset.tab;cat='All';render();return}
+  if(t.dataset.tab){tab=t.dataset.tab;cat='All';bundle=null;render();return}
   if(t.dataset.cat){cat=t.dataset.cat;render();return}
+  if(t.dataset.bundle){openBundle(t.dataset.bundle);return}
+  if(t.dataset.bx){bundle=null;render();return}
+  if(t.dataset.jump){jump(t.dataset.jump);return}
   if(t.dataset.copy){if(await copy(t.dataset.copy))toast('Code '+t.dataset.copy+' copied. Paste it at checkout.');return}
   if(t.dataset.go){const x=find(t.dataset.go);if(x&&x.kind==='code'&&!x._gone&&await copy(x.code))toast('Code '+x.code+' copied. Paste it at checkout.');return}
-  if(t.dataset.save){const s=saved(),id=t.dataset.save;if(s[id])delete s[id];else{const x=find(id);s[id]={id:x.id,kind:x.kind,title:x.title,full:x.full,img:x.img,link:x.link};toast('Saved. Find it under Saved.')}setSaved(s);render();return}
+  if(t.dataset.copyall){const L=list().filter(x=>x.kind==='code'&&!x._gone);if(L.length&&await copy(codesText(L)))toast(`Copied ${L.length} code${L.length>1?'s':''} with links. Paste them in your notes.`);return}
+  if(t.dataset.addall){const s=saved(),L=list();L.forEach(x=>{s[x.id]={id:x.id,kind:x.kind,title:x.title,full:x.full,img:x.img,link:x.link}});setSaved(s);render();toast(`Added ${L.length} deals to My list.`);return}
+  if(t.dataset.bshare){const b=D.bundles.find(y=>y.id===bundle),url=location.origin+'/app/#b-'+b.id;
+    if(navigator.share){try{await navigator.share({title:b.name,text:`${b.name}: ${bItems(b).length} deals with promo codes`,url})}catch(_){}}else if(await copy(url))toast('Link copied.');return}
+  if(t.dataset.unwatch){put('dwc_watch',watch().filter(w=>w!==t.dataset.unwatch));render();renderTop();return}
+  if(t.dataset.save){const s=saved(),id=t.dataset.save;if(s[id])delete s[id];else{const x=find(id);s[id]={id:x.id,kind:x.kind,title:x.title,full:x.full,img:x.img,link:x.link};toast('Added to My list.')}setSaved(s);render();return}
   if(t.dataset.share){const x=find(t.dataset.share),url=location.origin+'/app/#'+t.dataset.share;
     if(navigator.share){try{await navigator.share({title:x.title,text:x.kind==='code'?`${x.title}: ${x.pct}% off with a promo code`:x.title,url})}catch(_){}}
     else if(await copy(url))toast('Link copied.');return}
@@ -185,6 +282,10 @@ document.addEventListener('click',async e=>{
   if(t.id==='vx'){const v=$('#vid');v.pause();v.removeAttribute('src');v.load();$('#player').classList.remove('on');return}
   if(t.id==='iosx'){$('#ios').style.display='none';localStorage.setItem('dwc_ios_x','1');return}
 });
+document.addEventListener('submit',e=>{if(e.target.id!=='wform')return;e.preventDefault();
+  const v=$('#win').value.trim().toLowerCase().replace(/\s+/g,' ');if(!v)return;const w=watch();
+  if(!w.includes(v)){w.push(v);put('dwc_watch',w.slice(-20))}
+  const n=matches(v).length;render();renderTop();toast(n?`Alert added. ${n} code${n>1?'s':''} for "${v}" today.`:`Alert added. Nothing for "${v}" today. Check back tomorrow.`)});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#player').classList.contains('on'))$('#vx').click()});
 // install
@@ -193,17 +294,25 @@ $('#install').addEventListener('click',async()=>{if(!ev)return;ev.prompt();await
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone&&!localStorage.getItem('dwc_ios_x'))$('#ios').style.display='block';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// new since your last visit: a code first seen today, for someone who also visited on an earlier day
+function markSeen(){
+  const today=day(),seen=ls('dwc_seen',{}),first=ls('dwc_first',today);
+  D.codes.forEach(x=>{if(!seen[x.id])seen[x.id]=today});
+  if(first<today)D.codes.forEach(x=>{if(seen[x.id]===today)NEW.add(x.id)});
+  const cut=new Date(Date.now()-60*864e5).toLocaleDateString('en-CA');Object.keys(seen).forEach(k=>{if(seen[k]<cut)delete seen[k]});
+  put('dwc_seen',seen);put('dwc_first',first);
+}
 // data
-fetch('deals.json?b=1796977572',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
-  D=j;const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
+fetch('deals.json?b=1796977896',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+  D=Object.assign({bundles:[]},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
-  const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>!x.ends||x.ends>now);
+  const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
   if(j.pulled&&D.codes.length){const t=new Date(j.pulled).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
     $('#asof').textContent='Prices as of '+t;$('#foot-asof').textContent='Codes and prices checked '+t+'.'}
   $('#nc').textContent=D.codes.length?'('+D.codes.length+')':'';
   if(!D.codes.length)tab='picks';
-  setSaved(saved());render();
-  const h=decodeURIComponent(location.hash.slice(1));if(h){const x=all().find(y=>y.id===h);if(x){tab=x.kind==='code'?'codes':'picks';render();const el=document.getElementById(h);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}}}
+  markSeen();setSaved(saved());render();renderTop();route();
+  window.addEventListener('hashchange',route);
 }).catch(()=>{$('#grid').innerHTML='<div class="empty">Could not load deals. Check your connection and refresh.</div>'});
 })();
 </script>
