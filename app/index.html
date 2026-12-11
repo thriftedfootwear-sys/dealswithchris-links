@@ -570,7 +570,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1796979889',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1796989755',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
