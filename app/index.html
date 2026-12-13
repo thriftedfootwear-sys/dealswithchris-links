@@ -84,6 +84,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .preview{display:inline-block;background:var(--act);color:var(--brand);font-weight:800;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 8px;margin-bottom:10px}
 @media(min-width:960px){.hero{padding:32px 36px;margin-top:20px}.hero h1{font-size:38px}.hero .art,.rcpt{display:block}.hero h1{max-width:740px}.hero.r h1,.hero.r p{max-width:600px}}
 /* sections */
+.dd{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;font-size:13.5px;line-height:1.4}.dd b{flex:none;background:var(--sun);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px}
 .sh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:24px 0 12px}
 .sh h2{margin:0;font-size:20px;letter-spacing:-.02em}
 .sh small{color:var(--muted);font-size:12.5px;text-align:right}
@@ -265,6 +266,7 @@ footer p{margin:4px auto;max-width:640px}
     <div class="sh"><h2>Today's top 5</h2><small id="asof"></small></div>
     <div class="row" id="drop"></div>
     <p class="disc">Paid links. I earn a commission when you buy, at no extra cost to you.</p>
+    <div class="panel dd" id="dd" hidden></div>
   </div>
   <div id="bwrap" hidden>
     <div class="sh"><h2>Deal bundles</h2><small>One code per item</small></div>
@@ -415,7 +417,7 @@ function card(x,rank){
   const sv=!!saved()[x.id], gone=x._gone, code=x.kind==='code';
   let h=`<article class="card" ${rank?'data-top-id':'id'}="${esc(x.id)}"><div class="ph"><img loading="lazy" src="${esc(x.img)}" alt="${esc(x.full||x.title)}"><div class="badges">`;
   if(code&&!gone)h+=`<span class="off">-${esc(x.pct)}%</span>`;
-  if(NEW.has(x.id)&&!gone)h+=`<span class="new">New</span>`;
+  if(!gone&&(x.fresh||NEW.has(x.id)))h+=`<span class="new">${x.fresh?'New today':'New'}</span>`;
   h+=`</div>`;
   if(rank)h+=`<span class="rank r${rank}">${rank}</span>`;
   h+=`<button class="heart" data-save="${esc(x.id)}" aria-pressed="${sv}" aria-label="${sv?'Remove from My list':'Add to My list'}">${HEART}</button>`;
@@ -460,6 +462,8 @@ function bundleBar(L){const b=D.bundles.find(y=>y.id===bundle),s=tot(L);
 function renderCodes(){
   const s=tot(D.codes);
   $('#stats').innerHTML=D.codes.length?`<div class="stat"><b>${D.codes.length}</b><span>codes today</span></div><div class="stat"><b>${money0(s.was-s.now)}</b><span>off in total</span></div>`+(NEW.size?`<div class="stat"><b>${NEW.size}</b><span>new for you</span></div>`:'')+(D.pulled?`<div class="stat"><b>${new Date(D.pulled).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</b><span>prices checked</span></div>`:''):'';
+  const nf=D.codes.filter(x=>x.fresh).length;$('#dd').hidden=!D.pulled;
+  $('#dd').innerHTML=`<b>Daily drop</b><span>${nf?`${nf} new code${nf>1?'s':''} this morning. `:''}New codes are checked every morning around 7 AM ET. Come back tomorrow for the next drop.</span>`;
   const top=D.codes.slice(0,5);$('#topwrap').hidden=!top.length;$('#drop').innerHTML=top.map((x,i)=>card(x,i+1)).join('');
   const BL=liveBundles();$('#bwrap').hidden=!BL.length;
   $('#bundles').innerHTML=BL.map(b=>{const I=bItems(b),t=tot(I);return `<button class="bcard" data-bundle="${esc(b.id)}"><span class="th">${I.slice(0,4).map(x=>`<img src="${esc(x.img)}" alt="" loading="lazy">`).join('')}</span>
@@ -577,7 +581,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1797162549',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1797162772',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
