@@ -101,6 +101,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @media(max-width:359px){.grid{grid-template-columns:1fr}}
 .disc{font-size:12px;color:var(--muted);margin:0 2px}
 .sline{margin:-4px 2px 10px;font-size:13.5px}.schips{margin-bottom:10px}
+.sbar{margin:14px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.sbar b{font-size:15px}.sbar .cta{flex:1 1 220px}.sbar small,.sfoot small{color:var(--muted);flex-basis:100%;display:block}
+.sbar .clr{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:0}
+.sfoot{background:#fff;border:1px dashed var(--line);border-radius:var(--r);padding:16px;text-align:center;margin:16px 0 0}.sfoot p{margin:0 0 10px;font-weight:700}.sfoot .cta{max-width:420px;margin:0 auto 6px}
 /* toolbar */
 .tools{display:flex;gap:8px;align-items:center;margin:0 0 12px}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px}
@@ -250,9 +253,10 @@ footer p{margin:4px auto;max-width:640px}
 </header>
 
 <div class="wrap">
+<div class="panel sbar" id="sbar" hidden></div>
 <!-- CODES -->
 <section data-view="codes">
-  <div class="hero">
+  <div class="hero" id="hero">
     <svg class="art" viewBox="0 0 240 150" aria-hidden="true"><rect x="6" y="10" width="228" height="130" rx="22" style="fill:var(--art)"/><circle cx="6" cy="75" r="18" style="fill:var(--cut)"/><circle cx="234" cy="75" r="18" style="fill:var(--cut)"/><path d="M160 22v106" stroke="#17191F" stroke-width="4" stroke-dasharray="8 8"/><text x="82" y="96" font-family="DM Sans,Arial" font-weight="800" font-size="60" fill="#17191F" text-anchor="middle">%</text><text x="198" y="84" font-family="DM Sans,Arial" font-weight="800" font-size="22" fill="#17191F" text-anchor="middle">OFF</text></svg>
     <h1>Amazon promo codes that <em>actually work</em></h1>
     <p>Every price is checked against Amazon each morning. Copy the code, tap Get deal, paste it at checkout.</p>
@@ -282,11 +286,13 @@ footer p{margin:4px auto;max-width:640px}
     <p class="disc">Paid links. Prices come straight from Amazon and can change at any time. The price at checkout is the one that applies.</p>
   </div>
   <div class="sh" id="all"><h2>All codes <span class="muted" id="nc"></span></h2></div>
-  <div class="tools">
+  <div class="tools" id="ctools">
     <div class="chips" id="chips"></div>
     <select class="sort" id="sort" aria-label="Sort codes"><option value="best">Best match</option><option value="pct">Biggest % off</option><option value="save">Most $ off</option><option value="low">Lowest price</option></select>
   </div>
   <main class="grid" id="grid" aria-live="polite"><article class="card" id="B0HCZ36N6H"><div class="ph"><img loading="lazy" width="500" height="500" src="https://m.media-amazon.com/images/I/41wjHO7OsML._SL500_.jpg" alt="Bone Conduction Headphones, Open Ear Bluetooth 6.0, IPX8 Waterproof Sports Headphones with up to 10H Playtime, Magnetic Charging and a Secur"><div class="badges"><span class="off">-68%</span></div></div><div class="body"><div class="tags"><span class="tag">Promo code</span></div><h3 class="name">Bone Conduction Headphones</h3><div class="price"><b>$18.99</b><s>$59.99</s></div><div class="save">You save $41.00</div><div class="code"><span>KJJ0M3GP</span></div><a class="cta" href="https://www.amazon.com/dp/B0HCZ36N6H?tag=promopal07-20&amp;m=A2C516L7VE6G5" target="_blank" rel="sponsored noopener">Get deal</a><div class="meta"><span>Amazon · Ends Dec 18</span></div></div></article><article class="card" id="B0DKXG29LC"><div class="ph"><img loading="lazy" width="500" height="500" src="https://m.media-amazon.com/images/I/41D2URq9DNL._SL500_.jpg" alt="WellLeo Water Flosser for Teeth, 300ML Cordless Oral Irrigator Rechargeable Dental Flosser Picks with 5 Modes 5 Jet Tips,IPX7 Waterproof Tee"><div class="badges"><span class="off">-55%</span></div></div><div class="body"><div class="tags"><span class="tag">Promo code</span></div><h3 class="name">WellLeo Water Flosser for Teeth</h3><div class="price"><b>$8.99</b><s>$19.99</s></div><div class="save">You save $11.00</div><div class="code"><span>T11XA5O8</span></div><a class="cta" href="https://www.amazon.com/dp/B0DKXG29LC?tag=promopal07-20" target="_blank" rel="sponsored noopener">Get deal</a><div class="meta"><span>Amazon · Ends Dec 20</span></div></div></article><article class="card" id="B0H3ZCYVRP"><div class="ph"><img loading="lazy" width="500" height="500" src="https://m.media-amazon.com/images/I/41R7Az6HAYL._SL500_.jpg" alt="Cervical Neck Pillow for Pain Relief, Ergonomic Reading Pillow for Bed, Contour Wedge Pillow Back Support Pillow, Orthopedic Memory Foam Pil"><div class="badges"><span class="off">-50%</span></div></div><div class="body"><div class="tags"><span class="tag">Promo code</span></div><h3 class="name">Cervical Neck Pillow for Pain Relief</h3><div class="price"><b>$19.99</b><s>$39.99</s></div><div class="save">You save $20.00</div><div class="code"><span>YAJX4BSB</span></div><a class="cta" href="https://www.amazon.com/dp/B0H3ZCYVRP?tag=promopal07-20" target="_blank" rel="sponsored noopener">Get deal</a><div class="meta"><span>Amazon · Ends Jan 31</span></div></div></article><article class="card" id="B0HKFMR5VC"><div class="ph"><img loading="lazy" width="500" height="500" src="https://m.media-amazon.com/images/I/41AUzhJvfSL._SL500_.jpg" alt="Heavy-Duty Christmas Tree Storage Bag for 7.5 ft Trees, Thick PE"><div class="badges"><span class="off">-50%</span></div></div><div class="body"><div class="tags"><span class="tag">Promo code</span></div><h3 class="name">Heavy-Duty Christmas Tree Storage Bag for 7.5</h3><div class="price"><b>$7.99</b><s>$15.99</s></div><div class="save">You save $8.00</div><div class="code"><span>8U5RFRHR</span></div><a class="cta" href="https://www.amazon.com/dp/B0HKFMR5VC?tag=promopal07-20" target="_blank" rel="sponsored noopener">Get deal</a><div class="meta"><span>Amazon · Ends Dec 21</span></div></div></article><article class="card" id="B0HCBBFK6H"><div class="ph"><img loading="lazy" width="500" height="500" src="https://m.media-amazon.com/images/I/41o1g8ise8L._SL500_.jpg" alt="36&quot;x15&quot; Warming Mat for Food,Fast Heating with Even Heat Distribution,Beige"><div class="badges"><span class="off">-42%</span></div></div><div class="body"><div class="tags"><span class="tag">Promo code</span></div><h3 class="name">36&quot;x15&quot; Warming Mat for Food</h3><div class="price"><b>$19.71</b><s>$33.99</s></div><div class="save">You save $14.28</div><div class="code"><span>METTRTC8</span></div><a class="cta" href="https://www.amazon.com/dp/B0HCBBFK6H?tag=promopal07-20" target="_blank" rel="sponsored noopener">Get deal</a><div class="meta"><span>Amazon · Ends Dec 24</span></div></div></article></main>
+  <div id="more" hidden><div class="sh"><h2>Also in Chris's picks <span class="muted" id="mn"></span></h2></div><div class="grid" id="mgrid"></div></div>
+  <div class="sfoot" id="sfoot" hidden></div>
 </section>
 
 <!-- PICKS -->
@@ -294,6 +300,7 @@ footer p{margin:4px auto;max-width:640px}
   <div class="sh"><h2>Chris's picks</h2><small id="pasof">Things I've shown on TikTok. Prices on Amazon.</small></div>
   <p class="muted" id="psale" hidden style="margin:0 0 12px;font-size:13.5px"></p>
   <div class="grid" id="pgrid"></div>
+  <div class="sfoot" id="pfoot" hidden></div>
 </section>
 
 <!-- GROCERY (preview) -->
@@ -420,7 +427,12 @@ const bItems=b=>b.ids.map(codeById).filter(Boolean);
 const liveBundles=()=>(D.bundles||[]).filter(b=>bItems(b).length>=2);
 const rx=w=>new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
 const matches=t=>{const w=t.split(/\s+/).filter(Boolean).map(rx);return D.codes.filter(x=>w.every(r=>r.test(x.full||x.title)))};
-const byQ=(L,f)=>{if(!q)return L;const w=q.toLowerCase().split(/\s+/).filter(Boolean);return L.filter(x=>w.every(t=>f(x).toLowerCase().includes(t)))};
+const FILL=new Set('a an and the for to of my with on in best good cheap top new deal deals sale sales gift gifts gifting idea ideas present presents christmas xmas holiday holidays stocking stuffer stuffers find me some any'.split(' '));
+const stem=t=>t.length>4&&/(xes|ches|shes|sses)$/.test(t)?t.slice(0,-2):t.length>3&&t.endsWith('s')&&!t.endsWith('ss')?t.slice(0,-1):t;
+const words=()=>q.toLowerCase().replace(/[^a-z0-9$.\s-]/g,' ').split(/\s+/).filter(t=>t&&!FILL.has(t)).map(stem);
+const byQ=(L,f)=>{if(!q)return L;const w=words();if(!w.length)return L;return L.filter(x=>{const s=(f(x)+' '+(x.cat||'')).toLowerCase();return w.every(t=>s.includes(t))})};
+const AMZ=t=>'https://www.amazon.com/s?k='+encodeURIComponent(t)+'&tag=deals0510-20';
+const amzBtn=(t,label)=>`<a class="cta dark" href="${esc(AMZ(t))}" target="_blank" rel="sponsored noopener">${label||`Search all of Amazon for “${esc(t)}”`}</a><small>Paid link. Opens the Amazon app if you have it.</small>`;
 const codesText=L=>L.map(x=>`${x.title}: code ${x.code} (${x.pct}% off) ${x.link}`).join('\n');
 const when=iso=>new Date(iso).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 
@@ -479,15 +491,17 @@ function renderCodes(){
   $('#stats').innerHTML=D.codes.length?`<div class="stat"><b>${D.codes.length}</b><span>codes today</span></div><div class="stat"><b>${money0(s.was-s.now)}</b><span>off in total</span></div>`+(NEW.size?`<div class="stat"><b>${NEW.size}</b><span>new for you</span></div>`:'')+(SF&&D.sales.length?`<div class="stat"><b>${D.sales.length}</b><span>Amazon deals</span></div>`:'')+(D.pulled?`<div class="stat"><b>${new Date(D.pulled).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</b><span>prices checked</span></div>`:''):'';
   const nf=D.codes.filter(x=>x.fresh).length;$('#dd').hidden=!D.pulled;
   $('#dd').innerHTML=`<b>Daily drop</b><span>${nf?`${nf} new code${nf>1?'s':''} this morning. `:''}New codes are checked every morning around 7 AM ET. Come back tomorrow for the next drop.</span>`;
-  const top=D.codes.slice(0,5);$('#topwrap').hidden=!top.length;$('#drop').innerHTML=top.map((x,i)=>card(x,i+1)).join('');
-  const BL=liveBundles();$('#bwrap').hidden=!BL.length;
+  const sq=!!q&&!bundle;$('#hero').hidden=sq;
+  const top=D.codes.slice(0,5);$('#topwrap').hidden=!top.length||sq;$('#drop').innerHTML=top.map((x,i)=>card(x,i+1)).join('');
+  const BL=liveBundles();$('#bwrap').hidden=!BL.length||sq;
   $('#bundles').innerHTML=BL.map(b=>{const I=bItems(b),t=tot(I);return `<button class="bcard" data-bundle="${esc(b.id)}"><span class="th">${I.slice(0,4).map(x=>`<img src="${esc(x.img)}" alt="" loading="lazy">`).join('')}</span>
     <strong>${esc(b.name)}</strong><span class="muted">${esc(b.blurb)}</span><span>${I.length} deals · ${money(t.now)} with codes</span><span class="pill">save ${money(t.was-t.now)}</span></button>`}).join('');
   const S=SF&&!bundle?D.sales||[]:[];$('#swrap').hidden=!S.length;
   if(S.length){const sc=['All',...new Set(S.map(x=>x.cat))];if(!sc.includes(scat))scat='All';
     $('#schips').innerHTML=sc.map(c=>`<button class="chip" data-scat="${esc(c)}" aria-pressed="${c===scat}">${esc(c==='All'?`All (${S.length})`:c)}</button>`).join('');
     const SL=byQ(scat==='All'?S:S.filter(x=>x.cat===scat),x=>x.full||x.title);
-    $('#sales').innerHTML=SL.length?SL.map(x=>card(x)).join(''):'<div class="empty">No Amazon deals match that search.</div>'}
+    $('#sales').innerHTML=SL.length?SL.map(x=>card(x)).join(''):'<div class="empty">No Amazon deals match that search.</div>';
+    if(sq&&!SL.length&&scat==='All')$('#swrap').hidden=true}
   const hits=watch().map(t=>[t,matches(t)]).filter(h=>h[1].length),nh=hits.reduce((a,h)=>a+h[1].length,0);
   $('#alert').hidden=!hits.length;
   $('#alert').innerHTML=hits.length?`<b>Your deal alerts found ${nh} code${nh>1?'s':''} today</b><div class="jl">${hits.flatMap(([t,m])=>m.slice(0,3).map(x=>`<button class="jump" data-jump="${esc(x.id)}">${esc(t)}: ${esc(x.title)} · ${esc(x.pct)}% off${NEW.has(x.id)?' · new':''}</button>`)).join('')}</div>`:'';
@@ -496,9 +510,19 @@ function renderCodes(){
   $('#nc').textContent=D.codes.length?`(${D.codes.length})`:'';
   const L=codesList();
   const empty=`<div class="empty">${!D.codes.length?"Today's codes are being checked. Check back soon, or look at Chris's picks.":'Nothing matches that. Try another word or filter.'}</div>`;
-  $('#grid').innerHTML=(bundle?bundleBar(L):'')+(L.length?L.map(x=>card(x)).join(''):empty);
+  const none=sq&&!L.length;$('#all').hidden=none;$('#ctools').hidden=none;
+  $('#grid').innerHTML=none?'':(bundle?bundleBar(L):'')+(L.length?L.map(x=>card(x)).join(''):empty);
+  const P=sq?byQ(D.picks,x=>x.full||x.title):[];$('#more').hidden=!P.length;
+  $('#mn').textContent=P.length?`(${P.length})`:'';$('#mgrid').innerHTML=P.map(x=>card(x)).join('');
+  const SN=sq&&S.length?byQ(scat==='All'?S:S.filter(x=>x.cat===scat),x=>x.full||x.title).length:0;
+  sbar(sq?L.length+P.length+SN:0,'#sfoot');
 }
-function renderPicks(){const L=byQ(D.picks,x=>x.full||x.title);$('#pgrid').innerHTML=L.length?L.map(x=>card(x)).join(''):'<div class="empty">Nothing matches that search.</div>'}
+function sbar(n,foot){
+  const on=!!q&&!bundle&&(view==='codes'||view==='picks');$('#sbar').hidden=!on;$$('.sfoot').forEach(f=>f.hidden=true);if(!on)return;
+  $('#sbar').innerHTML=`<b>${n?`${n} deal${n>1?'s':''} for “${esc(q)}”`:`No deals for “${esc(q)}” today`}</b><button class="clr" data-clearq="1">Clear search</button>${amzBtn(q,n?`See more “${esc(q)}” on Amazon`:'')}`;
+  const f=$(foot);if(f&&n){f.hidden=false;f.innerHTML=`<p>Not seeing the one you want?</p>${amzBtn(q)}`}
+}
+function renderPicks(){const L=byQ(D.picks,x=>x.full||x.title);$('#pgrid').innerHTML=L.length?L.map(x=>card(x)).join(''):'<div class="empty">Nothing matches that search.</div>';sbar(L.length,'#pfoot')}
 function renderResell(){
   const R=D.resell;
   if(!R){$('#rgrid').innerHTML='<div class="empty">Used deals are coming soon.</div>';$('#skips').hidden=true;return}
@@ -531,7 +555,14 @@ function renderList(){
   h+=`<small>Matches show at the top of Codes when you open the app. Codes are checked every morning.</small></div>`;
   $('#lgrid').innerHTML=h+byQ(L,x=>x.full||x.title).map(x=>card(x)).join('');
 }
-function render(){({codes:renderCodes,picks:renderPicks,grocery:()=>{},resell:renderResell,list:renderList})[view]()}
+function render(){if(view!=='codes'&&view!=='picks')$('#sbar').hidden=true;({codes:renderCodes,picks:renderPicks,grocery:()=>{},resell:renderResell,list:renderList})[view]();keepUI()}
+// filters and search survive a trip to a store and back (the page can reload when the shopper returns)
+const uiNow=()=>JSON.stringify({q,cat,u25,sort,scat,rcat,t:Date.now()});
+function keepUI(){try{sessionStorage.setItem('dwc_ui',uiNow())}catch(e){}}
+function restoreUI(){try{const uq=new URLSearchParams(location.search).get('q');if(uq){q=uq.trim().slice(0,60);$('#q').value=q;return}
+  const a=JSON.parse(sessionStorage.getItem('dwc_ui')||'null'),b=JSON.parse(localStorage.getItem('dwc_ui_b')||'null');
+  const u=[a,b].filter(Boolean).sort((x,y)=>y.t-x.t)[0];if(!u||Date.now()-u.t>36e5)return;
+  q=u.q||'';cat=u.cat||'All';u25=!!u.u25;sort=u.sort||'best';scat=u.scat||'All';rcat=u.rcat||'All';$('#q').value=q;$('#sort').value=sort}catch(e){}}
 function go(v,keepScroll){
   if(v==='used')v='resell';
   view=VIEWS.includes(v)?v:'codes';if(view!=='codes')bundle=null;
@@ -565,6 +596,8 @@ document.addEventListener('click',async e=>{
   if(t.dataset.bx){bundle=null;render();return}
   if(t.dataset.jump){jump(t.dataset.jump);return}
   if(t.dataset.copy){if(await copy(t.dataset.copy))toast('Code '+t.dataset.copy+' copied. Paste it at checkout.');return}
+  if(t.dataset.clearq){q='';$('#q').value='';render();return}
+  if(t.tagName==='A'&&t.target==='_blank'){try{localStorage.setItem('dwc_ui_b',uiNow())}catch(e){}}
   if(t.dataset.goDeal){const x=find(t.dataset.goDeal);if(x&&x.kind==='code'&&!x._gone&&await copy(x.code))toast('Code '+x.code+' copied. Paste it at checkout.');return}
   if(t.dataset.copyall){const L=(view==='list'?Object.values(saved()).map(x=>codeById(x.id)).filter(Boolean):codesList());if(L.length&&await copy(codesText(L)))toast(`Copied ${L.length} code${L.length>1?'s':''} with links. Paste them in your notes.`);return}
   if(t.dataset.addall){const s=saved(),L=codesList();L.forEach(x=>{s[x.id]={id:x.id,kind:x.kind,title:x.title,full:x.full,img:x.img,link:x.link}});setSaved(s);render();toast(`Added ${L.length} deals to My list.`);return}
@@ -602,7 +635,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1797289206',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1797291459',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
@@ -611,7 +644,7 @@ fetch('deals.json?b=1797289206',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
     if(n){const e=$('#psale');e.hidden=false;e.textContent=n+(n===1?' pick is':' picks are')+' under list price right now, shown first. No code needed. Prices can change at any time.'}}
   SF=!!j.sales_at&&Date.now()-new Date(j.sales_at)<864e5;if(SF)$("#sasof").textContent="Prices as of "+when(j.sales_at);
   if(j.pulled&&D.codes.length){$('#asof').textContent='Prices as of '+when(j.pulled);$('#foot-asof').textContent='Codes and prices checked '+when(j.pulled)+'.'}
-  markSeen();setSaved(saved());route();
+  markSeen();setSaved(saved());restoreUI();route();
 }).catch(()=>{$('#grid').innerHTML='<div class="empty">Could not load deals. Check your connection and refresh.</div>'});
 })();
 </script>
