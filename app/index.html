@@ -100,6 +100,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @media(min-width:1180px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:359px){.grid{grid-template-columns:1fr}}
 .disc{font-size:12px;color:var(--muted);margin:0 2px}
+.sline{margin:-4px 2px 10px;font-size:13.5px}.schips{margin-bottom:10px}
 /* toolbar */
 .tools{display:flex;gap:8px;align-items:center;margin:0 0 12px}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px}
@@ -273,6 +274,13 @@ footer p{margin:4px auto;max-width:640px}
     <div class="sh"><h2>Deal bundles</h2><small>One code per item</small></div>
     <div class="row b" id="bundles"></div>
   </div>
+  <div id="swrap" hidden>
+    <div class="sh"><h2>Amazon deals</h2><small id="sasof"></small></div>
+    <p class="muted sline">On sale on Amazon right now, no code needed. Biggest % off first.</p>
+    <div class="chips schips" id="schips"></div>
+    <div class="row" id="sales"></div>
+    <p class="disc">Paid links. Prices come straight from Amazon and can change at any time. The price at checkout is the one that applies.</p>
+  </div>
   <div class="sh" id="all"><h2>All codes <span class="muted" id="nc"></span></h2></div>
   <div class="tools">
     <div class="chips" id="chips"></div>
@@ -395,8 +403,8 @@ footer p{margin:4px auto;max-width:640px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n).toFixed(2), money0=n=>'$'+Math.round(n).toLocaleString(), FRESH_H=30, day=()=>new Date().toLocaleDateString('en-CA');
 const VIEWS=['codes','picks','grocery','resell','list'];
-let PF=false; // pick prices are shown only while the Amazon check is under 24 h old
-let D={codes:[],picks:[],bundles:[],resell:null}, view='codes', cat='All', q='', bundle=null, sort='best', u25=false, rcat='All', NEW=new Set();
+let PF=false, SF=false; // pick / Amazon-deal prices are shown only while the Amazon check is under 24 h old
+let D={codes:[],picks:[],sales:[],bundles:[],resell:null}, view='codes', cat='All', q='', bundle=null, sort='best', u25=false, rcat='All', scat='All', NEW=new Set();
 const HEART='<svg class="i" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const saved=()=>ls('dwc_saved',{});
@@ -405,7 +413,7 @@ const watch=()=>ls('dwc_watch',[]);
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
 const ends=s=>{if(!s)return'';const d=new Date(s+'Z');return isNaN(d)?'':'Ends '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
-const all=()=>[...D.codes,...D.picks];
+const all=()=>[...D.codes,...D.picks,...(SF?D.sales||[]:[])];
 const codeById=id=>D.codes.find(x=>x.id===id);
 const tot=L=>L.reduce((a,x)=>({now:a.now+x.now,was:a.was+x.was}),{now:0,was:0});
 const bItems=b=>b.ids.map(codeById).filter(Boolean);
@@ -417,26 +425,26 @@ const codesText=L=>L.map(x=>`${x.title}: code ${x.code} (${x.pct}% off) ${x.link
 const when=iso=>new Date(iso).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 
 function card(x,rank){
-  const sv=!!saved()[x.id], gone=x._gone, code=x.kind==='code';
+  const sv=!!saved()[x.id], gone=x._gone, code=x.kind==='code', sl=x.kind==='sale', PX=sl?SF:PF;
   let h=`<article class="card" ${rank?'data-top-id':'id'}="${esc(x.id)}"><div class="ph"><img loading="lazy" src="${esc(x.img)}" alt="${esc(x.full||x.title)}"><div class="badges">`;
-  const sale=!code&&PF&&x.now&&x.was&&x.pct>=10;
+  const sale=!code&&PX&&x.now&&x.was&&x.pct>=10;
   if(code&&!gone||sale)h+=`<span class="off">-${esc(x.pct)}%</span>`;
   if(!gone&&(x.fresh||NEW.has(x.id)))h+=`<span class="new">${x.fresh?'New today':'New'}</span>`;
   h+=`</div>`;
   if(rank)h+=`<span class="rank r${rank}">${rank}</span>`;
   h+=`<button class="heart" data-save="${esc(x.id)}" aria-pressed="${sv}" aria-label="${sv?'Remove from My list':'Add to My list'}">${HEART}</button>`;
   if(x.video&&!gone)h+=`<button class="play" data-play="${esc(x.id)}">▶ Watch</button>`;
-  h+=`</div><div class="body"><div class="tags">${code?'<span class="tag">Promo code</span>':'<span class="tag pick">Chris\'s pick</span>'+(PF&&x.deal?`<span class="tag sale">${esc(x.deal)}</span>`:'')}</div><h3 class="name">${esc(x.title)}</h3>`;
+  h+=`</div><div class="body"><div class="tags">${code?'<span class="tag">Promo code</span>':(sl?'<span class="tag">Amazon deal</span>':'<span class="tag pick">Chris\'s pick</span>')+(PX&&x.deal?`<span class="tag sale">${esc(x.deal)}</span>`:'')}</div><h3 class="name">${esc(x.title)}</h3>`;
   if(gone)h+=`<p class="muted" style="margin:0;font-size:13px">This code has ended. Saved so you can find it again.</p>`;
   else if(code){
     h+=`<div class="price"><b>${money(x.now)}</b><s>${money(x.was)}</s></div><div class="save">You save ${money(x.was-x.now)}</div>`;
     h+=`<div class="code"><span>${esc(x.code)}</span><button data-copy="${esc(x.code)}">Copy</button></div>`;
-  } else if(PF&&x.now){
+  } else if(PX&&x.now){
     h+=`<div class="price"><b>${money(x.now)}</b>${sale?`<s>${money(x.was)}</s>`:''}</div>`;
-    h+=sale?`<div class="save">${money(x.was-x.now)} under list price</div>`:`<p class="muted" style="margin:0;font-size:13px">Amazon price, checked ${esc(when(D.picks_at))}</p>`;
+    h+=sale?`<div class="save">${money(x.was-x.now)} under ${esc(x.basis||'list price')}</div>`:`<p class="muted" style="margin:0;font-size:13px">Amazon price, checked ${esc(when(sl?D.sales_at:D.picks_at))}</p>`;
   } else h+=`<p class="muted" style="margin:0;font-size:13px">See today's price on Amazon</p>`;
   h+=`<a class="cta${code?'':' dark'}" href="${esc(x.link)}" target="_blank" rel="sponsored noopener" data-go-deal="${esc(x.id)}">${code&&!gone?'Get deal':'See on Amazon'}</a>`;
-  h+=`<div class="meta"><span>Amazon${(code&&!gone||PF&&x.deal)&&x.ends?' · '+esc(ends(x.ends)):''}</span><button class="share" data-share="${esc(x.id)}">Share</button></div></div></article>`;
+  h+=`<div class="meta"><span>Amazon${(code&&!gone||PX&&x.deal)&&x.ends?' · '+esc(ends(x.ends)):''}</span><button class="share" data-share="${esc(x.id)}">Share</button></div></div></article>`;
   return h;
 }
 function rcard(x){
@@ -468,13 +476,18 @@ function bundleBar(L){const b=D.bundles.find(y=>y.id===bundle),s=tot(L);
   <div class="btns"><button data-addall="1">Add all to My list</button><button class="alt" data-copyall="1">Copy all codes</button><button class="alt" data-bshare="1">Share bundle</button></div></div>`}
 function renderCodes(){
   const s=tot(D.codes);
-  $('#stats').innerHTML=D.codes.length?`<div class="stat"><b>${D.codes.length}</b><span>codes today</span></div><div class="stat"><b>${money0(s.was-s.now)}</b><span>off in total</span></div>`+(NEW.size?`<div class="stat"><b>${NEW.size}</b><span>new for you</span></div>`:'')+(D.pulled?`<div class="stat"><b>${new Date(D.pulled).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</b><span>prices checked</span></div>`:''):'';
+  $('#stats').innerHTML=D.codes.length?`<div class="stat"><b>${D.codes.length}</b><span>codes today</span></div><div class="stat"><b>${money0(s.was-s.now)}</b><span>off in total</span></div>`+(NEW.size?`<div class="stat"><b>${NEW.size}</b><span>new for you</span></div>`:'')+(SF&&D.sales.length?`<div class="stat"><b>${D.sales.length}</b><span>Amazon deals</span></div>`:'')+(D.pulled?`<div class="stat"><b>${new Date(D.pulled).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</b><span>prices checked</span></div>`:''):'';
   const nf=D.codes.filter(x=>x.fresh).length;$('#dd').hidden=!D.pulled;
   $('#dd').innerHTML=`<b>Daily drop</b><span>${nf?`${nf} new code${nf>1?'s':''} this morning. `:''}New codes are checked every morning around 7 AM ET. Come back tomorrow for the next drop.</span>`;
   const top=D.codes.slice(0,5);$('#topwrap').hidden=!top.length;$('#drop').innerHTML=top.map((x,i)=>card(x,i+1)).join('');
   const BL=liveBundles();$('#bwrap').hidden=!BL.length;
   $('#bundles').innerHTML=BL.map(b=>{const I=bItems(b),t=tot(I);return `<button class="bcard" data-bundle="${esc(b.id)}"><span class="th">${I.slice(0,4).map(x=>`<img src="${esc(x.img)}" alt="" loading="lazy">`).join('')}</span>
     <strong>${esc(b.name)}</strong><span class="muted">${esc(b.blurb)}</span><span>${I.length} deals · ${money(t.now)} with codes</span><span class="pill">save ${money(t.was-t.now)}</span></button>`}).join('');
+  const S=SF&&!bundle?D.sales||[]:[];$('#swrap').hidden=!S.length;
+  if(S.length){const sc=['All',...new Set(S.map(x=>x.cat))];if(!sc.includes(scat))scat='All';
+    $('#schips').innerHTML=sc.map(c=>`<button class="chip" data-scat="${esc(c)}" aria-pressed="${c===scat}">${esc(c==='All'?`All (${S.length})`:c)}</button>`).join('');
+    const SL=byQ(scat==='All'?S:S.filter(x=>x.cat===scat),x=>x.full||x.title);
+    $('#sales').innerHTML=SL.length?SL.map(x=>card(x)).join(''):'<div class="empty">No Amazon deals match that search.</div>'}
   const hits=watch().map(t=>[t,matches(t)]).filter(h=>h[1].length),nh=hits.reduce((a,h)=>a+h[1].length,0);
   $('#alert').hidden=!hits.length;
   $('#alert').innerHTML=hits.length?`<b>Your deal alerts found ${nh} code${nh>1?'s':''} today</b><div class="jl">${hits.flatMap(([t,m])=>m.slice(0,3).map(x=>`<button class="jump" data-jump="${esc(x.id)}">${esc(t)}: ${esc(x.title)} · ${esc(x.pct)}% off${NEW.has(x.id)?' · new':''}</button>`)).join('')}</div>`:'';
@@ -531,7 +544,7 @@ function flash(el){if(!el)return;el.scrollIntoView({block:'center'});el.classLis
 function jump(id){
   if(id.startsWith('r-')){rcat='All';q='';$('#q').value='';go('resell',true);flash(document.getElementById(id));return}
   const x=all().find(y=>y.id===id);if(!x){go('codes');return}
-  cat='All';u25=false;bundle=null;q='';$('#q').value='';go(x.kind==='code'?'codes':'picks',true);flash(document.getElementById(id));
+  cat='All';u25=false;bundle=null;scat='All';q='';$('#q').value='';go(x.kind==='pick'?'picks':'codes',true);flash(document.getElementById(id));
 }
 function openBundle(id){q='';$('#q').value='';cat='All';go('codes',true);bundle=id;render();$('#all').scrollIntoView({block:'start'})}
 function route(){
@@ -547,6 +560,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.cat){cat=t.dataset.cat;render();return}
   if(t.dataset.u25){u25=!u25;render();return}
   if(t.dataset.rcat){rcat=t.dataset.rcat;render();return}
+  if(t.dataset.scat){scat=t.dataset.scat;render();return}
   if(t.dataset.bundle){openBundle(t.dataset.bundle);return}
   if(t.dataset.bx){bundle=null;render();return}
   if(t.dataset.jump){jump(t.dataset.jump);return}
@@ -588,13 +602,14 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1797249207',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
-  D=Object.assign({bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
+fetch('deals.json?b=1797289206',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+  D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
   PF=!!j.picks_at&&Date.now()-new Date(j.picks_at)<864e5;
   if(PF){const n=D.picks.filter(x=>x.now&&x.was&&x.pct>=10).length;$('#pasof').textContent='Amazon prices as of '+when(j.picks_at);
     if(n){const e=$('#psale');e.hidden=false;e.textContent=n+(n===1?' pick is':' picks are')+' under list price right now, shown first. No code needed. Prices can change at any time.'}}
+  SF=!!j.sales_at&&Date.now()-new Date(j.sales_at)<864e5;if(SF)$("#sasof").textContent="Prices as of "+when(j.sales_at);
   if(j.pulled&&D.codes.length){$('#asof').textContent='Prices as of '+when(j.pulled);$('#foot-asof').textContent='Codes and prices checked '+when(j.pulled)+'.'}
   markSeen();setSaved(saved());route();
 }).catch(()=>{$('#grid').innerHTML='<div class="empty">Could not load deals. Check your connection and refresh.</div>'});
