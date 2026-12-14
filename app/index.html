@@ -129,6 +129,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tags{display:flex;gap:4px;flex-wrap:wrap}
 .tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:var(--blue50);color:var(--blue)}
 .tag.pick{background:var(--sun50);color:#8A5A00}
+.tag.sale{background:#FDECEC;color:#B4232A}
 .tag.grey{background:#EEF1F6;color:var(--muted)}
 .name{font-size:14px;font-weight:600;line-height:1.3;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 .lt{font-size:12px;color:var(--muted);margin:-2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -282,7 +283,8 @@ footer p{margin:4px auto;max-width:640px}
 
 <!-- PICKS -->
 <section data-view="picks" hidden>
-  <div class="sh"><h2>Chris's picks</h2><small>Things I've shown on TikTok. Prices on Amazon.</small></div>
+  <div class="sh"><h2>Chris's picks</h2><small id="pasof">Things I've shown on TikTok. Prices on Amazon.</small></div>
+  <p class="muted" id="psale" hidden style="margin:0 0 12px;font-size:13.5px"></p>
   <div class="grid" id="pgrid"></div>
 </section>
 
@@ -393,6 +395,7 @@ footer p{margin:4px auto;max-width:640px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n).toFixed(2), money0=n=>'$'+Math.round(n).toLocaleString(), FRESH_H=30, day=()=>new Date().toLocaleDateString('en-CA');
 const VIEWS=['codes','picks','grocery','resell','list'];
+let PF=false; // pick prices are shown only while the Amazon check is under 24 h old
 let D={codes:[],picks:[],bundles:[],resell:null}, view='codes', cat='All', q='', bundle=null, sort='best', u25=false, rcat='All', NEW=new Set();
 const HEART='<svg class="i" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -416,20 +419,24 @@ const when=iso=>new Date(iso).toLocaleString(undefined,{month:'short',day:'numer
 function card(x,rank){
   const sv=!!saved()[x.id], gone=x._gone, code=x.kind==='code';
   let h=`<article class="card" ${rank?'data-top-id':'id'}="${esc(x.id)}"><div class="ph"><img loading="lazy" src="${esc(x.img)}" alt="${esc(x.full||x.title)}"><div class="badges">`;
-  if(code&&!gone)h+=`<span class="off">-${esc(x.pct)}%</span>`;
+  const sale=!code&&PF&&x.now&&x.was&&x.pct>=10;
+  if(code&&!gone||sale)h+=`<span class="off">-${esc(x.pct)}%</span>`;
   if(!gone&&(x.fresh||NEW.has(x.id)))h+=`<span class="new">${x.fresh?'New today':'New'}</span>`;
   h+=`</div>`;
   if(rank)h+=`<span class="rank r${rank}">${rank}</span>`;
   h+=`<button class="heart" data-save="${esc(x.id)}" aria-pressed="${sv}" aria-label="${sv?'Remove from My list':'Add to My list'}">${HEART}</button>`;
   if(x.video&&!gone)h+=`<button class="play" data-play="${esc(x.id)}">▶ Watch</button>`;
-  h+=`</div><div class="body"><div class="tags">${code?'<span class="tag">Promo code</span>':'<span class="tag pick">Chris\'s pick</span>'}</div><h3 class="name">${esc(x.title)}</h3>`;
+  h+=`</div><div class="body"><div class="tags">${code?'<span class="tag">Promo code</span>':'<span class="tag pick">Chris\'s pick</span>'+(PF&&x.deal?`<span class="tag sale">${esc(x.deal)}</span>`:'')}</div><h3 class="name">${esc(x.title)}</h3>`;
   if(gone)h+=`<p class="muted" style="margin:0;font-size:13px">This code has ended. Saved so you can find it again.</p>`;
   else if(code){
     h+=`<div class="price"><b>${money(x.now)}</b><s>${money(x.was)}</s></div><div class="save">You save ${money(x.was-x.now)}</div>`;
     h+=`<div class="code"><span>${esc(x.code)}</span><button data-copy="${esc(x.code)}">Copy</button></div>`;
+  } else if(PF&&x.now){
+    h+=`<div class="price"><b>${money(x.now)}</b>${sale?`<s>${money(x.was)}</s>`:''}</div>`;
+    h+=sale?`<div class="save">${money(x.was-x.now)} under list price</div>`:`<p class="muted" style="margin:0;font-size:13px">Amazon price, checked ${esc(when(D.picks_at))}</p>`;
   } else h+=`<p class="muted" style="margin:0;font-size:13px">See today's price on Amazon</p>`;
   h+=`<a class="cta${code?'':' dark'}" href="${esc(x.link)}" target="_blank" rel="sponsored noopener" data-go-deal="${esc(x.id)}">${code&&!gone?'Get deal':'See on Amazon'}</a>`;
-  h+=`<div class="meta"><span>Amazon${code&&!gone&&x.ends?' · '+esc(ends(x.ends)):''}</span><button class="share" data-share="${esc(x.id)}">Share</button></div></div></article>`;
+  h+=`<div class="meta"><span>Amazon${(code&&!gone||PF&&x.deal)&&x.ends?' · '+esc(ends(x.ends)):''}</span><button class="share" data-share="${esc(x.id)}">Share</button></div></div></article>`;
   return h;
 }
 function rcard(x){
@@ -581,10 +588,13 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1797248948',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1797249207',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
+  PF=!!j.picks_at&&Date.now()-new Date(j.picks_at)<864e5;
+  if(PF){const n=D.picks.filter(x=>x.now&&x.was&&x.pct>=10).length;$('#pasof').textContent='Amazon prices as of '+when(j.picks_at);
+    if(n){const e=$('#psale');e.hidden=false;e.textContent=n+(n===1?' pick is':' picks are')+' under list price right now, shown first. No code needed. Prices can change at any time.'}}
   if(j.pulled&&D.codes.length){$('#asof').textContent='Prices as of '+when(j.pulled);$('#foot-asof').textContent='Codes and prices checked '+when(j.pulled)+'.'}
   markSeen();setSaved(saved());route();
 }).catch(()=>{$('#grid').innerHTML='<div class="empty">Could not load deals. Check your connection and refresh.</div>'});
