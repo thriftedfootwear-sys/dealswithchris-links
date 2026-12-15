@@ -141,6 +141,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .price b{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .price s,.price span{color:var(--muted);font-size:12.5px}
 .save{font-size:12.5px;font-weight:700;color:var(--green)}
+.drop{font-size:12.5px;font-weight:700;color:#B4232A}
 .code{display:flex;border:1.5px dashed #9FB0D0;border-radius:10px;overflow:hidden;background:#F8FAFF}
 .code span{flex:1;min-width:0;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.04em;padding:8px;white-space:nowrap;overflow:hidden;user-select:all}
 .code button{flex:none;border:0;border-left:1.5px dashed #9FB0D0;background:var(--blue50);color:var(--blue);font-weight:700;font-size:12.5px;padding:0 10px;cursor:pointer}
@@ -277,6 +278,12 @@ footer p{margin:4px auto;max-width:640px}
   <div id="bwrap" hidden>
     <div class="sh"><h2>Deal bundles</h2><small>One code per item</small></div>
     <div class="row b" id="bundles"></div>
+  </div>
+  <div id="dwrap" hidden>
+    <div class="sh"><h2>Price drops today</h2><small id="dasof"></small></div>
+    <p class="muted sline">Lower on Amazon this morning than the last time we checked. No code needed.</p>
+    <div class="row" id="drops"></div>
+    <p class="disc">Paid links. We compare this morning's Amazon price with the price we saved on the date shown. Prices can change at any time.</p>
   </div>
   <div id="swrap" hidden>
     <div class="sh"><h2>Amazon deals</h2><small id="sasof"></small></div>
@@ -434,6 +441,7 @@ const byQ=(L,f)=>{if(!q)return L;const w=words();if(!w.length)return L;return L.
 const AMZ=t=>'https://www.amazon.com/s?k='+encodeURIComponent(t)+'&tag=deals0510-20';
 const amzBtn=(t,label)=>`<a class="cta dark" href="${esc(AMZ(t))}" target="_blank" rel="sponsored noopener">${label||`Search all of Amazon for “${esc(t)}”`}</a><small>Paid link. Opens the Amazon app if you have it.</small>`;
 const codesText=L=>L.map(x=>`${x.title}: code ${x.code} (${x.pct}% off) ${x.link}`).join('\n');
+const sday=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const when=iso=>new Date(iso).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 
 function card(x,rank){
@@ -454,6 +462,7 @@ function card(x,rank){
   } else if(PX&&x.now){
     h+=`<div class="price"><b>${money(x.now)}</b>${sale?`<s>${money(x.was)}</s>`:''}</div>`;
     h+=sale?`<div class="save">${money(x.was-x.now)} under ${esc(x.basis||'list price')}</div>`:`<p class="muted" style="margin:0;font-size:13px">Amazon price, checked ${esc(when(sl?D.sales_at:D.picks_at))}</p>`;
+    if(x.drop&&x.drop_day)h+=`<div class="drop">Dropped ${money(x.drop)} since ${esc(sday(x.drop_day))}</div>`;
   } else h+=`<p class="muted" style="margin:0;font-size:13px">See today's price on Amazon</p>`;
   h+=`<a class="cta${code?'':' dark'}" href="${esc(x.link)}" target="_blank" rel="sponsored noopener" data-go-deal="${esc(x.id)}">${code&&!gone?'Get deal':'See on Amazon'}</a>`;
   h+=`<div class="meta"><span>Amazon${(code&&!gone||PX&&x.deal)&&x.ends?' · '+esc(ends(x.ends)):''}</span><button class="share" data-share="${esc(x.id)}">Share</button></div></div></article>`;
@@ -496,6 +505,8 @@ function renderCodes(){
   const BL=liveBundles();$('#bwrap').hidden=!BL.length||sq;
   $('#bundles').innerHTML=BL.map(b=>{const I=bItems(b),t=tot(I);return `<button class="bcard" data-bundle="${esc(b.id)}"><span class="th">${I.slice(0,4).map(x=>`<img src="${esc(x.img)}" alt="" loading="lazy">`).join('')}</span>
     <strong>${esc(b.name)}</strong><span class="muted">${esc(b.blurb)}</span><span>${I.length} deals · ${money(t.now)} with codes</span><span class="pill">save ${money(t.was-t.now)}</span></button>`}).join('');
+  const DR=bundle||sq?[]:[...(PF?D.picks:[]),...(SF?D.sales||[]:[])].filter(x=>x.drop&&x.drop_day).sort((a,b)=>b.drop/b.drop_from-a.drop/a.drop_from);
+  $('#dwrap').hidden=!DR.length;if(DR.length){$('#drops').innerHTML=DR.map(x=>card(x)).join('');$('#dasof').textContent='Prices as of '+when(PF?D.picks_at:D.sales_at)}
   const S=SF&&!bundle?D.sales||[]:[];$('#swrap').hidden=!S.length;
   if(S.length){const sc=['All',...new Set(S.map(x=>x.cat))];if(!sc.includes(scat))scat='All';
     $('#schips').innerHTML=sc.map(c=>`<button class="chip" data-scat="${esc(c)}" aria-pressed="${c===scat}">${esc(c==='All'?`All (${S.length})`:c)}</button>`).join('');
@@ -635,7 +646,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1797335417',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1797335675',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
