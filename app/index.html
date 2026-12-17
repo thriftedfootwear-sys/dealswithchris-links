@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DWC Deals: Amazon promo codes checked every morning</title>
+<meta name="impact-site-verification" value="909e510b-5ba4-4534-92a7-3fb689ca87f6">
 <meta name="description" content="Amazon promo codes with prices checked every morning, deal bundles, Chris's picks, and used deals priced under what they usually sell for.">
 <meta name="theme-color" content="#FFC233">
 <link rel="canonical" href="https://dealswithchris.shop/app/">
@@ -398,6 +399,7 @@ footer p{margin:4px auto;max-width:640px}
   <p>Prices and availability can change at any time. The price on Amazon at checkout is the one that applies. A code can end before its date.</p>
   <p>As an Amazon Associate I earn from qualifying purchases. Amazon links on this page are affiliate links. Used deals link to eBay listings and are a preview.</p>
   <p><a href="/app/promo-codes/">Amazon promo codes today (plain list)</a> · <a href="/app/under-25/">Promo codes under $25</a> · <a href="/app/gifts/">Gifts by price</a> · <a href="/">More from DealsWithChris</a></p>
+  <p style="font-size:9px;opacity:.5">Impact-Site-Verification: 909e510b-5ba4-4534-92a7-3fb689ca87f6</p>
 </footer>
 </div>
 
@@ -652,7 +654,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1797508594',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1797528616',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
