@@ -142,6 +142,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .price s,.price span{color:var(--muted);font-size:12.5px}
 .save{font-size:12.5px;font-weight:700;color:var(--green)}
 .drop{font-size:12.5px;font-weight:700;color:#B4232A}
+.cwas{font-size:12.5px;color:var(--muted)}
 .code{display:flex;border:1.5px dashed #9FB0D0;border-radius:10px;overflow:hidden;background:#F8FAFF}
 .code span{flex:1;min-width:0;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.02em;padding:8px 4px 8px 8px;white-space:nowrap;overflow:hidden;user-select:all}
 .code button{flex:none;border:0;border-left:1.5px dashed #9FB0D0;background:var(--blue50);color:var(--blue);font-weight:700;font-size:12.5px;padding:0 8px;cursor:pointer}
@@ -285,7 +286,7 @@ footer p{margin:4px auto;max-width:640px}
     <div class="sh"><h2>Price drops today</h2><small id="dasof"></small></div>
     <p class="muted sline">Lower on Amazon this morning than the last time we checked. No code needed.</p>
     <div class="row" id="drops"></div>
-    <p class="disc">Paid links. We compare this morning's Amazon price with the price we saved on the date shown. Prices can change at any time.</p>
+    <p class="disc">Paid links. We compare this morning's Amazon price with the Amazon price we saved on the date shown, both before any promo code. Prices can change at any time.</p>
   </div>
   <div id="swrap" hidden>
     <div class="sh"><h2>Amazon deals</h2><small id="sasof"></small></div>
@@ -419,7 +420,7 @@ footer p{margin:4px auto;max-width:640px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n).toFixed(2), money0=n=>'$'+Math.round(n).toLocaleString(), FRESH_H=30, day=()=>new Date().toLocaleDateString('en-CA');
 const VIEWS=['codes','picks','grocery','resell','list'];
-let PF=false, SF=false; // pick / Amazon-deal prices are shown only while the Amazon check is under 24 h old
+let PF=false, SF=false, WF=false; // pick / Amazon-deal prices are shown only while the Amazon check is under 24 h old
 let D={codes:[],picks:[],sales:[],bundles:[],resell:null}, view='codes', cat='All', q='', bundle=null, sort='best', u25=false, rcat='All', scat='All', NEW=new Set();
 const HEART='<svg class="i" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -429,7 +430,7 @@ const watch=()=>ls('dwc_watch',[]);
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
 const ends=s=>{if(!s)return'';const d=new Date(s+'Z');return isNaN(d)?'':'Ends '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
-const all=()=>[...D.codes,...D.picks,...(SF?D.sales||[]:[])];
+const all=()=>[...D.codes,...D.picks,...(SF?D.sales||[]:[]),...(WF?D.drops||[]:[])];
 const codeById=id=>D.codes.find(x=>x.id===id);
 const tot=L=>L.reduce((a,x)=>({now:a.now+x.now,was:a.was+x.was}),{now:0,was:0});
 const bItems=b=>b.ids.map(codeById).filter(Boolean);
@@ -447,7 +448,7 @@ const sday=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short
 const when=iso=>new Date(iso).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 
 function card(x,rank){
-  const sv=!!saved()[x.id], gone=x._gone, code=x.kind==='code', sl=x.kind==='sale', PX=sl?SF:PF;
+  const sv=!!saved()[x.id], gone=x._gone, code=x.kind==='code', sl=x.kind==='sale', PX=sl?(D.drops||[]).includes(x)?WF:SF:PF;
   let h=`<article class="card" ${rank?'data-top-id':'id'}="${esc(x.id)}"><div class="ph"><img loading="lazy" src="${esc(x.img)}" alt="${esc(x.full||x.title)}"><div class="badges">`;
   const sale=!code&&PX&&x.now&&x.was&&x.pct>=10;
   if(code&&!gone||sale)h+=`<span class="off">-${esc(x.pct)}%</span>`;
@@ -465,6 +466,7 @@ function card(x,rank){
     h+=`<div class="price"><b>${money(x.now)}</b>${sale?`<s>${money(x.was)}</s>`:''}</div>`;
     h+=sale?`<div class="save">${money(x.was-x.now)} under ${esc(x.basis||'list price')}</div>`:`<p class="muted" style="margin:0;font-size:13px">Amazon price, checked ${esc(when(sl?D.sales_at:D.picks_at))}</p>`;
     if(x.drop&&x.drop_day)h+=`<div class="drop">Dropped ${money(x.drop)} since ${esc(sday(x.drop_day))}</div>`;
+    if(x.drop&&x.code_was)h+=`<div class="cwas">It was ${money(x.code_was)} with a promo code on ${esc(sday(x.code_day))}</div>`;
   } else h+=`<p class="muted" style="margin:0;font-size:13px">See today's price on Amazon</p>`;
   h+=`<a class="cta${code?'':' dark'}" href="${esc(x.link)}" target="_blank" rel="sponsored noopener" data-go-deal="${esc(x.id)}">${code&&!gone?'Get deal':'See on Amazon'}</a>`;
   h+=`<div class="meta"><span>Amazon${(code&&!gone||PX&&x.deal)&&x.ends?' · <span style="white-space:nowrap">'+esc(ends(x.ends))+'</span>':''}</span><button class="share" data-share="${esc(x.id)}">Share</button></div></div></article>`;
@@ -509,9 +511,9 @@ function renderCodes(){
   const BL=liveBundles();$('#bwrap').hidden=!BL.length||sq;
   $('#bundles').innerHTML=BL.map(b=>{const I=bItems(b),t=tot(I);return `<button class="bcard" data-bundle="${esc(b.id)}"><span class="th">${I.slice(0,4).map(x=>`<img src="${esc(x.img)}" alt="" loading="lazy">`).join('')}</span>
     <strong>${esc(b.name)}</strong><span class="muted">${esc(b.blurb)}</span><span>${I.length} deals · ${money(t.now)} with codes</span><span class="pill">save ${money(t.was-t.now)}</span></button>`}).join('');
-  const DR=bundle||sq?[]:[...(PF?D.picks:[]),...(SF?D.sales||[]:[])].filter(x=>x.drop&&x.drop_day).sort((a,b)=>b.drop/b.drop_from-a.drop/a.drop_from);
-  $('#dwrap').hidden=!DR.length;if(DR.length){$('#drops').innerHTML=DR.map(x=>card(x)).join('');$('#dasof').textContent='Prices as of '+when(PF?D.picks_at:D.sales_at)}
-  const S=SF&&!bundle?D.sales||[]:[];$('#swrap').hidden=!S.length;
+  const DR=bundle||sq?[]:[...(PF?D.picks:[]),...(SF?D.sales||[]:[]),...(WF?D.drops||[]:[])].filter(x=>x.drop&&x.drop_day).sort((a,b)=>b.drop/b.drop_from-a.drop/a.drop_from);
+  $('#dwrap').hidden=!DR.length;if(DR.length){$('#drops').innerHTML=DR.map(x=>card(x)).join('');$('#dasof').textContent='Prices as of '+when([PF&&D.picks_at,SF&&D.sales_at,WF&&D.drops_at].filter(Boolean).sort()[0])}
+  const S=bundle?[]:[...(SF?D.sales||[]:[]),...(sq&&WF?D.drops||[]:[])];$('#swrap').hidden=!S.length;
   if(S.length){const sc=['All',...new Set(S.map(x=>x.cat))];if(!sc.includes(scat))scat='All';
     $('#schips').innerHTML=sc.map(c=>`<button class="chip" data-scat="${esc(c)}" aria-pressed="${c===scat}">${esc(c==='All'?`All (${S.length})`:c)}</button>`).join('');
     const SL=byQ(scat==='All'?S:S.filter(x=>x.cat===scat),x=>x.full||x.title);
@@ -650,13 +652,14 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1797508218',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1797508594',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
   PF=!!j.picks_at&&Date.now()-new Date(j.picks_at)<864e5;
   if(PF){const n=D.picks.filter(x=>x.now&&x.was&&x.pct>=10).length;$('#pasof').textContent='Amazon prices as of '+when(j.picks_at);
     if(n){const e=$('#psale');e.hidden=false;e.textContent=n+(n===1?' pick is':' picks are')+' under list price right now, shown first. No code needed. Prices can change at any time.'}}
+  WF=!!j.drops_at&&Date.now()-new Date(j.drops_at)<864e5;
   SF=!!j.sales_at&&Date.now()-new Date(j.sales_at)<864e5;if(SF)$("#sasof").textContent="Prices as of "+when(j.sales_at);
   if(j.pulled&&D.codes.length){$('#asof').textContent='Prices as of '+when(j.pulled);$('#foot-asof').textContent='Codes and prices checked '+when(j.pulled)+'.'}
   markSeen();setSaved(saved());restoreUI();route();
