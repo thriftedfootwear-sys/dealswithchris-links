@@ -19,6 +19,7 @@ h2{font-size:20px;margin:28px 0 10px}
 ol.d{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
 ol.d li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
 ol.d img{width:96px;height:96px;object-fit:contain;display:block}
+h2.dh{margin:18px 0 4px}ol.d.top{margin-top:10px}ol.d.top li{border:2px solid #FFC233;box-shadow:0 2px 10px rgba(255,194,51,.25)}
 h3{margin:0 0 4px;font-size:16px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .p b{font-size:19px}.p s{color:var(--muted);margin-left:6px;font-size:14px}.p i{font-style:normal;color:var(--red);font-weight:700;margin-left:6px;font-size:14px}
 .sv{color:var(--green);font-weight:700;font-size:13.5px}
@@ -53,7 +54,7 @@ footer{font-size:12.5px;color:var(--muted);margin-top:28px;line-height:1.6}foote
 <p><a href="../">DWC Deals app</a> · <a href="/">More from DealsWithChris</a></p></footer>
 </div>
 <script>
-(function(){var pulled="2026-12-20T06:49:00-05:00",L=document.getElementById('list');
+(function(){var pulled="2026-12-20T06:49:35-05:00",L=document.getElementById('list');
 if(!pulled||Date.now()-Date.parse(pulled)>24*36e5)L.innerHTML='<p class="note">Today\'s codes are being checked. Come back in a little while, or open the app.</p>';
 L.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;
 navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)})})})();
