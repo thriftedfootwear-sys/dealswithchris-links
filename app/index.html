@@ -142,6 +142,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .price s,.price span{color:var(--muted);font-size:12.5px}
 .save{font-size:12.5px;font-weight:700;color:var(--green)}
 .drop{font-size:12.5px;font-weight:700;color:#B4232A}
+.low{font-size:12.5px;font-weight:700;color:#0B5CAD}
 .cwas{font-size:12.5px;color:var(--muted)}
 .code{display:flex;border:1.5px dashed #9FB0D0;border-radius:10px;overflow:hidden;background:#F8FAFF}
 .code span{flex:1;min-width:0;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.02em;padding:8px 4px 8px 8px;white-space:nowrap;overflow:hidden;user-select:all}
@@ -466,6 +467,7 @@ function card(x,rank){
     h+=`<div class="price"><b>${money(x.now)}</b>${sale?`<s>${money(x.was)}</s>`:''}</div>`;
     h+=sale?`<div class="save">${money(x.was-x.now)} under ${esc(x.basis||'list price')}</div>`:`<p class="muted" style="margin:0;font-size:13px">Amazon price, checked ${esc(when(sl?D.sales_at:D.picks_at))}</p>`;
     if(x.drop&&x.drop_day)h+=`<div class="drop">Dropped ${money(x.drop)} since ${esc(sday(x.drop_day))}</div>`;
+    if(x.low_n&&x.low_day&&!x.code_was)h+=`<div class="low">Lowest in our ${x.low_n} daily checks since ${esc(sday(x.low_day))}</div>`;
     if(x.drop&&x.code_was)h+=`<div class="cwas">It was ${money(x.code_was)} with a promo code on ${esc(sday(x.code_day))}</div>`;
   } else h+=`<p class="muted" style="margin:0;font-size:13px">See today's price on Amazon</p>`;
   h+=`<a class="cta${code?'':' dark'}" href="${esc(x.link)}" target="_blank" rel="sponsored noopener" data-go-deal="${esc(x.id)}">${code&&!gone?'Get deal':'See on Amazon'}</a>`;
@@ -652,7 +654,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1797853804',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1797853954',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
