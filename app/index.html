@@ -51,8 +51,22 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .nav .i{width:18px;height:18px}
 .cnt{font-size:11.5px;font-weight:700;background:var(--sun);color:var(--ink);border-radius:999px;padding:0 6px;min-width:18px;text-align:center}
 .getapp{display:none;flex:none;border:0;background:var(--act);color:var(--acton);border-radius:999px;padding:9px 14px;font-weight:700;font-size:13.5px;cursor:pointer}
+@media(max-width:479px){.getapp{padding:8px 11px;font-size:13px}.getapp span{display:none}.hasapp .search{padding-left:10px;padding-right:8px;gap:6px}.hasapp .top>div{gap:8px}}
 .ios{background:var(--act);color:var(--acton);font-size:13px;padding:9px 40px 9px 14px;position:relative}
-.ios button{position:absolute;right:8px;top:4px;background:none;border:0;color:var(--acton);font-size:20px;cursor:pointer}
+.ios .iosx{position:absolute;right:8px;top:4px;background:none;border:0;color:var(--acton);font-size:20px;cursor:pointer}
+.ios .iosgo{background:none;border:0;padding:0;color:var(--acton);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.a2h{position:fixed;inset:0;z-index:60;background:rgba(12,13,16,.55);display:none;align-items:flex-end;justify-content:center}
+.a2h.on{display:flex}
+.a2h .box{background:#fff;color:var(--ink);width:min(100%,480px);border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.a2h h2{margin:0 0 4px;font-size:20px}
+.a2h p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.a2h ol{margin:0 0 14px;padding:0;list-style:none;counter-reset:s}
+.a2h li{counter-increment:s;position:relative;padding:9px 0 9px 40px;font-size:15px;line-height:1.35;border-top:1px solid var(--line)}
+.a2h li::before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--sun);color:var(--ink);font-weight:700;display:grid;place-items:center;font-size:14px}
+.a2h .shr{display:inline-block;vertical-align:-4px;width:19px;height:19px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.a2h .row{display:flex;gap:10px}
+.a2h .row button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:700;font-size:15px;cursor:pointer;background:var(--bg);color:var(--ink)}
+.a2h .row .pri{background:var(--act);color:var(--acton)}
 @media(min-width:960px){.nav{display:flex}.search{max-width:380px}body{padding-bottom:0}}
 /* bottom tab bar (phones) */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
@@ -251,11 +265,17 @@ footer p{margin:4px auto;max-width:640px}
       <a href="#/used" data-go="resell"><svg class="i" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 12v-2a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 12v2a4 4 0 0 1-4 4H3"/></svg>Used deals</a>
       <a href="#/list" data-go="list"><svg class="i" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>My list <span class="cnt" data-ns hidden></span></a>
     </nav>
-    <button class="getapp" id="install">Get the app</button>
+    <button class="getapp" id="install" aria-label="Get the app">Get <span>the </span>app</button>
   </div>
-  <div class="ios" id="ios" hidden>Get the app: tap <b>Share</b>, then <b>Add to Home Screen</b>.<button aria-label="Close" id="iosx">×</button></div>
+  <div class="ios" id="ios" hidden>Tomorrow's codes, one tap away. <button class="iosgo" id="iosgo">Add to Home Screen</button><button class="iosx" aria-label="Close" id="iosx">×</button></div>
 </header>
 
+<div class="a2h" id="a2h" role="dialog" aria-modal="true" aria-labelledby="a2hh"><div class="box">
+  <h2 id="a2hh">Put DWC Deals on your Home Screen</h2>
+  <p id="a2hp">Free. No app store, no sign-up. New codes are checked every morning around 7 AM ET.</p>
+  <ol id="a2hs"></ol>
+  <div class="row"><button id="a2hc" hidden>Copy the link</button><button class="pri" id="a2hx">Got it</button></div>
+</div></div>
 <div class="wrap">
 <div class="panel sbar" id="sbar" hidden></div>
 <!-- CODES -->
@@ -587,7 +607,7 @@ function go(v,keepScroll){
   view=VIEWS.includes(v)?v:'codes';if(view!=='codes')bundle=null;
   $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==view);
   $$('.nav a,.tabbar a').forEach(a=>a.setAttribute('aria-current',a.dataset.go===view?'page':'false'));
-  $('#q').placeholder=view==='resell'?'Search used deals':view==='picks'?"Search Chris's picks":'Search deals';
+  $('#q').placeholder=document.body.classList.contains('hasapp')&&innerWidth<480?'Search':view==='resell'?'Search used deals':view==='picks'?"Search Chris's picks":'Search deals';
   render();if(!keepScroll)window.scrollTo(0,0);
 }
 function flash(el){if(!el)return;el.scrollIntoView({block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
@@ -614,10 +634,10 @@ document.addEventListener('click',async e=>{
   if(t.dataset.bundle){openBundle(t.dataset.bundle);return}
   if(t.dataset.bx){bundle=null;render();return}
   if(t.dataset.jump){jump(t.dataset.jump);return}
-  if(t.dataset.copy){if(await copy(t.dataset.copy))toast('Code '+t.dataset.copy+' copied. Paste it at checkout.');return}
+  if(t.dataset.copy){if(await copy(t.dataset.copy)){toast('Code '+t.dataset.copy+' copied. Paste it at checkout.');nudge()}return}
   if(t.dataset.clearq){q='';$('#q').value='';render();return}
   if(t.tagName==='A'&&t.target==='_blank'){try{localStorage.setItem('dwc_ui_b',uiNow())}catch(e){}}
-  if(t.dataset.goDeal){const x=find(t.dataset.goDeal);if(x&&x.kind==='code'&&!x._gone&&await copy(x.code))toast('Code '+x.code+' copied. Paste it at checkout.');return}
+  if(t.dataset.goDeal){const x=find(t.dataset.goDeal);if(x&&x.kind==='code'&&!x._gone&&await copy(x.code)){toast('Code '+x.code+' copied. Paste it at checkout.');nudge()}return}
   if(t.dataset.copyall){const L=(view==='list'?Object.values(saved()).map(x=>codeById(x.id)).filter(Boolean):codesList());if(L.length&&await copy(codesText(L)))toast(`Copied ${L.length} code${L.length>1?'s':''} with links. Paste them in your notes.`);return}
   if(t.dataset.addall){const s=saved(),L=codesList();L.forEach(x=>{s[x.id]={id:x.id,kind:x.kind,title:x.title,full:x.full,img:x.img,link:x.link}});setSaved(s);render();toast(`Added ${L.length} deals to My list.`);return}
   if(t.dataset.bshare){const b=D.bundles.find(y=>y.id===bundle),url=location.origin+'/app/#b-'+b.id;
@@ -629,7 +649,10 @@ document.addEventListener('click',async e=>{
     if(navigator.share){try{await navigator.share({title,text,url})}catch(_){}}else if(await copy(url))toast('Link copied.');return}
   if(t.dataset.play){const x=find(t.dataset.play),v=$('#vid');v.src=x.video;v.poster=x.poster||'';$('#vgo').href=x.link;$('#vgo').dataset.goDeal=x.id;$('#player').classList.add('on');v.play().catch(()=>{});return}
   if(t.id==='vx'){const v=$('#vid');v.pause();v.removeAttribute('src');v.load();$('#player').classList.remove('on');return}
-  if(t.id==='iosx'){$('#ios').hidden=true;localStorage.setItem('dwc_ios_x','1');return}
+  if(t.id==='iosx'){$('#ios').hidden=true;try{localStorage.setItem('dwc_ios_x','1')}catch(_){}return}
+  if(t.id==='iosgo'){a2h();return}
+  if(t.id==='a2hx'||t.id==='a2h'){$('#a2h').classList.remove('on');return}
+  if(t.id==='a2hc'){if(await copy('https://dealswithchris.shop/app/'))toast('Link copied. Paste it in Safari.');return}
 });
 document.addEventListener('submit',e=>{if(e.target.id!=='wform')return;e.preventDefault();
   const v=$('#win').value.trim().toLowerCase().replace(/\s+/g,' ');if(!v)return;const w=watch();
@@ -637,13 +660,27 @@ document.addEventListener('submit',e=>{if(e.target.id!=='wform')return;e.prevent
   const n=matches(v).length;render();toast(n?`Alert added. ${n} code${n>1?'s':''} for "${v}" today.`:`Alert added. Nothing for "${v}" today. Check back tomorrow.`)});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();if(view==='grocery')go('codes',true);else render()});
 $('#sort').addEventListener('change',e=>{sort=e.target.value;render()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#player').classList.contains('on'))$('#vx').click()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#player').classList.contains('on'))$('#vx').click();$('#a2h').classList.remove('on')}});
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
 // install
-let ev=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('#install').style.display='block'});
-$('#install').addEventListener('click',async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;$('#install').style.display='none'});
+let ev=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('#install').style.display='block';document.body.classList.add('hasapp');if(innerWidth<480)$('#q').placeholder='Search'});
+$('#install').addEventListener('click',async()=>{if(iOS){a2h();return}if(!ev)return;ev.prompt();await ev.userChoice;ev=null;$('#install').style.display='none'});
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone&&!localStorage.getItem('dwc_ios_x'))$('#ios').hidden=false;
+// iPhone has no install prompt: a "Get the app" button that opens the steps for the browser in use (Safari, another
+// browser, or an in-app browser such as TikTok/Instagram/Facebook, where the page must be opened in Safari first).
+// The strip waits for a second day's visit or a copied code, so it never covers a first look.
+const UA=navigator.userAgent,iOS=/iphone|ipad|ipod/i.test(UA)&&!standalone,
+  inapp=/FBAN|FBAV|FB_IAB|Instagram|musical_ly|Bytedance|TikTok|Snapchat|Pinterest|Line\//i.test(UA),otherb=/CriOS|FxiOS|EdgiOS/i.test(UA);
+const SHR='<svg class="shr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+function a2h(){
+  const st=inapp?['Tap the <b>•••</b> or '+SHR+' <b>Share</b> button at the top or bottom of this screen.','Tap <b>Open in Safari</b> (it can also say Open in browser). Or copy the link below and paste it in Safari.','In Safari, tap '+SHR+' <b>Share</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.']
+    :otherb?['Tap '+SHR+' <b>Share</b> at the top, next to the address.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. The DWC Deals icon is now on your Home Screen.']
+    :['Tap '+SHR+' <b>Share</b> at the bottom of Safari. If you do not see it, tap <b>•••</b> first.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. The DWC Deals icon is now on your Home Screen.'];
+  $('#a2hs').innerHTML=st.map(x=>'<li>'+x+'</li>').join('');$('#a2hc').hidden=!inapp;$('#a2h').classList.add('on')}
+function nudge(){try{if(iOS&&!localStorage.getItem('dwc_ios_x'))$('#ios').hidden=false}catch(_){}}
+if(iOS){$('#install').style.display='block';document.body.classList.add('hasapp');if(innerWidth<480)$('#q').placeholder='Search';
+  const today=new Date().toISOString().slice(0,10),dd=ls('dwc_days',[]);if(!dd.includes(today)){dd.push(today);put('dwc_days',dd.slice(-30))}
+  if(dd.length>1)nudge()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // new since your last visit: a code first seen today, for someone who also visited on an earlier day
 function markSeen(){
@@ -654,7 +691,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1797940209',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1797940488',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
