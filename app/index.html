@@ -684,7 +684,8 @@ function a2h(){
 function nudge(){try{if(iOS&&!localStorage.getItem('dwc_ios_x'))$('#ios').hidden=false}catch(_){}}
 if(iOS){$('#install').style.display='block';document.body.classList.add('hasapp');if(innerWidth<480)$('#q').placeholder='Search';
   const today=new Date().toISOString().slice(0,10),dd=ls('dwc_days',[]);if(!dd.includes(today)){dd.push(today);put('dwc_days',dd.slice(-30))}
-  if(dd.length>1)nudge()}
+  if(dd.length>1)nudge();
+  if(/[?&]get=1/.test(location.search)){history.replaceState(null,'',location.pathname+location.hash);a2h()}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // new since your last visit: a code first seen today, for someone who also visited on an earlier day
 function markSeen(){
@@ -695,7 +696,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1798113017',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1798113146',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
