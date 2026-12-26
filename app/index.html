@@ -532,7 +532,10 @@ function renderCodes(){
   const G=SF&&!sq&&!bundle?D.gifts||[]:[],GN={'under-10':'Under $10','10-to-25':'$10-$25','25-to-50':'$25-$50','over-50':'$50+'};$('#gifts').hidden=!G.length;
   if(G.length){const t=new Date(),xm=t.getMonth()===11&&t.getDate()<25;$('#gifts').innerHTML=`<b>${xm?'Christmas gifts':'Gifts'} on sale today, by price</b><div>${G.map(g=>`<a href="gifts/#${esc(g.id)}">${GN[g.id]}</a>`).join('')}</div>`}
   {const c=D.codes.slice().sort((a,b)=>b.pct-a.pct||(b.was-b.now)-(a.was-a.now))[0],e=$('#dotd');
-   e.hidden=!(c&&D.codes.length>=3&&!sq);if(!e.hidden)e.innerHTML=`<b>Deal of the day</b> ${c.pct}% off with the code: ${esc(c.title)}, $${c.now.toFixed(2)} instead of $${c.was.toFixed(2)}.`}
+   const a=SF&&(D.sales||[]).filter(x=>x.pct&&x.now&&x.was&&x.link).sort((x,y)=>y.pct-x.pct)[0];
+   e.hidden=!((c&&D.codes.length>=3||a)&&!sq);
+   if(!e.hidden)e.innerHTML=(c&&D.codes.length>=3)?`<b>Deal of the day</b> ${c.pct}% off with the code: ${esc(c.title)}, $${c.now.toFixed(2)} instead of $${c.was.toFixed(2)}.`
+    :`<b>Deal of the day</b> ${a.pct}% under Amazon's ${esc(a.basis||'list price')}: <a href="${esc(a.link)}" target="_blank" rel="sponsored noopener">${esc(a.title)}</a>, $${a.now.toFixed(2)} instead of $${a.was.toFixed(2)}. No code needed. Price as of ${esc(when(D.sales_at))}.`}
   const top=D.codes.slice(0,5);$('#topwrap').hidden=!top.length||sq;$('#drop').innerHTML=top.map((x,i)=>card(x,i+1)).join('');
   const BL=liveBundles();$('#bwrap').hidden=!BL.length||sq;
   $('#bundles').innerHTML=BL.map(b=>{const I=bItems(b),t=tot(I);return `<button class="bcard" data-bundle="${esc(b.id)}"><span class="th">${I.slice(0,4).map(x=>`<img src="${esc(x.img)}" alt="" loading="lazy">`).join('')}</span>
@@ -696,7 +699,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1798285773',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1798285859',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
