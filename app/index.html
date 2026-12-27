@@ -98,7 +98,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .preview{display:inline-block;background:var(--act);color:var(--brand);font-weight:800;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 8px;margin-bottom:10px}
 @media(min-width:960px){.hero{padding:32px 36px;margin-top:20px}.hero h1{font-size:38px}.hero .art,.rcpt{display:block}.hero h1{max-width:740px}.hero.r h1,.hero.r p{max-width:600px}}
 /* sections */
-.dotd{margin:0 0 10px;font-size:14px;line-height:1.4}.dotd b{background:var(--sun);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px;margin-right:4px}
+.dshare{border:0;background:none;color:var(--blue,#1f5fe0);font:inherit;font-weight:700;text-decoration:underline;padding:0 2px;cursor:pointer}.dotd{margin:0 0 10px;font-size:14px;line-height:1.4}.dotd b{background:var(--sun);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px;margin-right:4px}
 .dd{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;font-size:13.5px;line-height:1.4}.dd b{flex:none;background:var(--sun);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px}
 .sh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:24px 0 12px}
 .sh h2{margin:0;font-size:20px;letter-spacing:-.02em}
@@ -534,7 +534,7 @@ function renderCodes(){
   {const c=D.codes.slice().sort((a,b)=>b.pct-a.pct||(b.was-b.now)-(a.was-a.now))[0],e=$('#dotd');
    const a=SF&&(D.sales||[]).filter(x=>x.pct&&x.now&&x.was&&x.link).sort((x,y)=>y.pct-x.pct)[0];
    e.hidden=!((c&&D.codes.length>=3||a)&&!sq);
-   if(!e.hidden)e.innerHTML=(c&&D.codes.length>=3)?`<b>Deal of the day</b> ${c.pct}% off with the code: ${esc(c.title)}, $${c.now.toFixed(2)} instead of $${c.was.toFixed(2)}.`
+   if(!e.hidden)e.innerHTML=(c&&D.codes.length>=3)?`<b>Deal of the day</b> ${c.pct}% off with the code: ${esc(c.title)}, $${c.now.toFixed(2)} instead of $${c.was.toFixed(2)}. <button type="button" class="dshare" data-dshare="${esc(c.title)}|${c.pct}">Share</button>`
     :`<b>Deal of the day</b> ${a.pct}% under Amazon's ${esc(a.basis||'list price')}: <a href="${esc(a.link)}" target="_blank" rel="sponsored noopener">${esc(a.title)}</a>, $${a.now.toFixed(2)} instead of $${a.was.toFixed(2)}. No code needed. Price as of ${esc(when(D.sales_at))}.`}
   const top=D.codes.slice(0,5);$('#topwrap').hidden=!top.length||sq;$('#drop').innerHTML=top.map((x,i)=>card(x,i+1)).join('');
   const BL=liveBundles();$('#bwrap').hidden=!BL.length||sq;
@@ -647,6 +647,8 @@ document.addEventListener('click',async e=>{
   if(t.dataset.goDeal){const x=find(t.dataset.goDeal);if(x&&x.kind==='code'&&!x._gone&&await copy(x.code)){toast('Code '+x.code+' copied. Paste it at checkout.');nudge()}return}
   if(t.dataset.copyall){const L=(view==='list'?Object.values(saved()).map(x=>codeById(x.id)).filter(Boolean):codesList());if(L.length&&await copy(codesText(L)))toast(`Copied ${L.length} code${L.length>1?'s':''} with links. Paste them in your notes.`);return}
   if(t.dataset.addall){const s=saved(),L=codesList();L.forEach(x=>{s[x.id]={id:x.id,kind:x.kind,title:x.title,full:x.full,img:x.img,link:x.link}});setSaved(s);render();toast(`Added ${L.length} deals to My list.`);return}
+  if(t.dataset.dshare){const [n,pc]=t.dataset.dshare.split('|'),url=location.origin+'/app/';
+    if(navigator.share){try{await navigator.share({title:`Deal of the day: ${pc}% off ${n}`,text:`${pc}% off with a promo code today. All of today's checked codes:`,url})}catch(_){}}else if(await copy(url))toast('Link copied.');return}
   if(t.dataset.bshare){const b=D.bundles.find(y=>y.id===bundle),url=location.origin+'/app/#b-'+b.id;
     if(navigator.share){try{await navigator.share({title:b.name,text:`${b.name}: ${bItems(b).length} deals with promo codes`,url})}catch(_){}}else if(await copy(url))toast('Link copied.');return}
   if(t.dataset.unwatch){put('dwc_watch',watch().filter(w=>w!==t.dataset.unwatch));render();return}
@@ -699,7 +701,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1798372214',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1798372332',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
