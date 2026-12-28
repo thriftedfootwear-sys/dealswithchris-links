@@ -673,7 +673,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#player').cla
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
 // install
 let ev=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('#install').style.display='block';document.body.classList.add('hasapp');if(innerWidth<480)$('#q').placeholder='Search'});
-$('#install').addEventListener('click',async()=>{if(iOS){a2h();return}if(!ev)return;ev.prompt();await ev.userChoice;ev=null;$('#install').style.display='none'});
+$('#install').addEventListener('click',async()=>{if(iOS||(droid&&!ev)){a2h();return}if(!ev)return;ev.prompt();await ev.userChoice;ev=null;$('#install').style.display='none'});
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 // iPhone has no install prompt: a "Get the app" button that opens the steps for the browser in use (Safari, another
 // browser, or an in-app browser such as TikTok/Instagram/Facebook, where the page must be opened in Safari first).
@@ -681,11 +681,14 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 const UA=navigator.userAgent,iOS=/iphone|ipad|ipod/i.test(UA)&&!standalone,
   inapp=/FBAN|FBAV|FB_IAB|Instagram|musical_ly|Bytedance|TikTok|Snapchat|Pinterest|Line\//i.test(UA),otherb=/CriOS|FxiOS|EdgiOS/i.test(UA);
 const SHR='<svg class="shr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+const droid=/android/i.test(UA)&&!standalone;
 function a2h(){
-  const st=inapp?['Tap the <b>•••</b> or '+SHR+' <b>Share</b> button at the top or bottom of this screen.','Tap <b>Open in Safari</b> (it can also say Open in browser). Or copy the link below and paste it in Safari.','In Safari, tap '+SHR+' <b>Share</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.']
+  const st=droid?(inapp?['Tap the <b>⋮</b> or <b>•••</b> menu at the top or bottom of this screen.','Tap <b>Open in Chrome</b> (or Open in browser). Or copy the link below and paste it in Chrome.','In Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Add</b>.']
+    :['Tap the <b>⋮</b> menu (top right in Chrome, bottom right in Samsung Internet: <b>≡</b>).','Tap <b>Add to Home screen</b> or <b>Install app</b>.','Tap <b>Add</b>. The DWC Deals icon is now on your Home screen.']):inapp?['Tap the <b>•••</b> or '+SHR+' <b>Share</b> button at the top or bottom of this screen.','Tap <b>Open in Safari</b> (it can also say Open in browser). Or copy the link below and paste it in Safari.','In Safari, tap '+SHR+' <b>Share</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.']
     :otherb?['Tap '+SHR+' <b>Share</b> at the top, next to the address.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. The DWC Deals icon is now on your Home Screen.']
     :['Tap '+SHR+' <b>Share</b> at the bottom of Safari. If you do not see it, tap <b>•••</b> first.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. The DWC Deals icon is now on your Home Screen.'];
-  $('#a2hs').innerHTML=st.map(x=>'<li>'+x+'</li>').join('');$('#a2hc').hidden=!inapp;$('#a2h').classList.add('on')}
+  $('#a2hs').innerHTML=st.map(x=>'<li>'+x+'</li>').join('');$('#a2hc').hidden=!inapp;if(droid)$('#a2hh').textContent='Put DWC Deals on your Home screen';$('#a2h').classList.add('on')}
+setTimeout(()=>{if(droid&&!ev){$('#install').style.display='block';document.body.classList.add('hasapp');if(innerWidth<480)$('#q').placeholder='Search'}},3000);
 function nudge(){try{if(iOS&&!localStorage.getItem('dwc_ios_x'))$('#ios').hidden=false}catch(_){}}
 if(iOS){$('#install').style.display='block';document.body.classList.add('hasapp');if(innerWidth<480)$('#q').placeholder='Search';
   const today=new Date().toISOString().slice(0,10),dd=ls('dwc_days',[]);if(!dd.includes(today)){dd.push(today);put('dwc_days',dd.slice(-30))}
@@ -701,7 +704,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1798458616',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1798458727',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
