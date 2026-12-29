@@ -323,7 +323,7 @@ footer p{margin:4px auto;max-width:640px}
     <div class="chips" id="chips"></div>
     <select class="sort" id="sort" aria-label="Sort codes"><option value="best">Best match</option><option value="pct">Biggest % off</option><option value="save">Most $ off</option><option value="low">Lowest price</option></select>
   </div>
-  <main class="grid" id="grid" aria-live="polite"><article class="card" id="B0DL9YY9FR"><div class="ph"><img loading="lazy" width="500" height="500" src="https://m.media-amazon.com/images/I/41SEy0-10EL._SL500_.jpg" alt="Magnetic Portable Charger 5000mAh, 15W Ultra Slim Wireless Portable Charger, Fast Charging for iPhone 17/16/15/14/13/12 Pro/Pro Max/Plus, Me"><div class="badges"><span class="off">-50%</span></div></div><div class="body"><div class="tags"><span class="tag">Promo code</span></div><h3 class="name">Magnetic Portable Charger 5000mAh</h3><div class="price"><b>$13.99</b><s>$27.99</s></div><div class="save">You save $14.00</div><div class="code"><span>4YP63FQQ</span></div><a class="cta" href="https://www.amazon.com/dp/B0DL9YY9FR?tag=promopal07-20" target="_blank" rel="sponsored noopener">Get deal</a><div class="meta"><span>Amazon · Ends Jan 1</span></div></div></article></main>
+  <main class="grid" id="grid" aria-live="polite"><article class="card" id="B0DL9YY9FR"><div class="ph"><img fetchpriority="high" width="500" height="500" src="https://m.media-amazon.com/images/I/41SEy0-10EL._SL500_.jpg" alt="Magnetic Portable Charger 5000mAh, 15W Ultra Slim Wireless Portable Charger, Fast Charging for iPhone 17/16/15/14/13/12 Pro/Pro Max/Plus, Me"><div class="badges"><span class="off">-50%</span></div></div><div class="body"><div class="tags"><span class="tag">Promo code</span></div><h3 class="name">Magnetic Portable Charger 5000mAh</h3><div class="price"><b>$13.99</b><s>$27.99</s></div><div class="save">You save $14.00</div><div class="code"><span>4YP63FQQ</span></div><a class="cta" href="https://www.amazon.com/dp/B0DL9YY9FR?tag=promopal07-20" target="_blank" rel="sponsored noopener">Get deal</a><div class="meta"><span>Amazon · Ends Jan 1</span></div></div></article></main>
   <div id="more" hidden><div class="sh"><h2>Also in Chris's picks <span class="muted" id="mn"></span></h2></div><div class="grid" id="mgrid"></div></div>
   <div class="sfoot" id="sfoot" hidden></div>
 </section>
@@ -472,7 +472,7 @@ const when=iso=>new Date(iso).toLocaleString(undefined,{month:'short',day:'numer
 
 function card(x,rank){
   const sv=!!saved()[x.id], gone=x._gone, code=x.kind==='code', sl=x.kind==='sale', PX=sl?(D.drops||[]).includes(x)?WF:SF:PF;
-  let h=`<article class="card" ${rank?'data-top-id':'id'}="${esc(x.id)}"><div class="ph"><img loading="lazy" src="${esc(x.img)}" alt="${esc(x.full||x.title)}"><div class="badges">`;
+  let h=`<article class="card" ${rank?'data-top-id':'id'}="${esc(x.id)}"><div class="ph"><img ${rank&&rank<=2?'fetchpriority="high"':'loading="lazy"'} src="${esc(x.img)}" alt="${esc(x.full||x.title)}"><div class="badges">`;
   const sale=!code&&PX&&x.now&&x.was&&x.pct>=10;
   if(code&&!gone||sale)h+=`<span class="off">-${esc(x.pct)}%</span>`;
   if(!gone&&(x.fresh||NEW.has(x.id)))h+=`<span class="new">${x.fresh?'New today':'New'}</span>`;
@@ -704,7 +704,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1798545023',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1798545116',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
