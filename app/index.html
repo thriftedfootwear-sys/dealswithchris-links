@@ -300,6 +300,7 @@ footer p{margin:4px auto;max-width:640px}
     <div class="row" id="drop"></div>
     <p class="disc">Paid links. I earn a commission when you buy, at no extra cost to you.</p>
     <div class="panel dd" id="dd" hidden></div>
+    <p class="muted sline" id="gone" style="margin-top:12px" hidden></p>
   </div>
   <div id="bwrap" hidden>
     <div class="sh"><h2>Deal bundles</h2><small>One code per item</small></div>
@@ -537,6 +538,9 @@ function renderCodes(){
    if(!e.hidden)e.innerHTML=(c&&D.codes.length>=3)?`<b>Deal of the day</b> ${c.pct}% off with the code: ${esc(c.title)}, $${c.now.toFixed(2)} instead of $${c.was.toFixed(2)}. <button type="button" class="dshare" data-dshare="${esc(c.title)}|${c.pct}">Share</button>`
     :`<b>Deal of the day</b> ${a.pct}% under Amazon's ${esc(a.basis||'list price')}: <a href="${esc(a.link)}" target="_blank" rel="sponsored noopener">${esc(a.title)}</a>, $${a.now.toFixed(2)} instead of $${a.was.toFixed(2)}. No code needed. Price as of ${esc(when(D.sales_at))}.`}
   const top=D.codes.slice(0,5);$('#topwrap').hidden=!top.length||sq;$('#drop').innerHTML=top.map((x,i)=>card(x,i+1)).join('');
+  {const g=D.gone||[],e=$('#gone');e.hidden=!g.length||sq||!D.codes.length;
+   if(!e.hidden){const n=D.gone_n||g.length,dd=new Date(D.gone_day+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric'});
+    e.innerHTML=`Taken down since ${esc(dd)}: ${n} code${n>1?'s':''} on that list did not pass this morning's price check (${g.map(x=>esc(x.title)).join(', ')}${n>g.length?' and more':''}). If one passes again, it comes back.`}}
   const BL=liveBundles();$('#bwrap').hidden=!BL.length||sq;
   $('#bundles').innerHTML=BL.map(b=>{const I=bItems(b),t=tot(I);return `<button class="bcard" data-bundle="${esc(b.id)}"><span class="th">${I.slice(0,4).map(x=>`<img src="${esc(x.img)}" alt="" loading="lazy">`).join('')}</span>
     <strong>${esc(b.name)}</strong><span class="muted">${esc(b.blurb)}</span><span>${I.length} deals · ${money(t.now)} with codes</span><span class="pill">save ${money(t.was-t.now)}</span></button>`}).join('');
@@ -704,7 +708,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1798631426',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1798631579',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
