@@ -476,6 +476,7 @@ function card(x,rank){
   let h=`<article class="card" ${rank?'data-top-id':'id'}="${esc(x.id)}"><div class="ph"><img ${rank&&rank<=2?'fetchpriority="high"':'loading="lazy"'} src="${esc(x.img)}" alt="${esc(x.full||x.title)}"><div class="badges">`;
   const sale=!code&&PX&&x.now&&x.was&&x.pct>=10;
   if(code&&!gone||sale)h+=`<span class="off">-${esc(x.pct)}%</span>`;
+  if(!gone&&x.back&&!x.fresh)h+=`<span class="new">Back again</span>`;
   if(!gone&&(x.fresh||NEW.has(x.id)))h+=`<span class="new">${x.fresh?'New today':'New'}</span>`;
   h+=`</div>`;
   if(rank)h+=`<span class="rank r${rank}">${rank}</span>`;
@@ -708,7 +709,7 @@ function markSeen(){
   put('dwc_seen',seen);put('dwc_first',first);
 }
 // data
-fetch('deals.json?b=1798717823',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+fetch('deals.json?b=1798717962',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=Object.assign({sales:[],bundles:[],resell:null},j);const age=j.pulled?(Date.now()-Date.parse(j.pulled))/36e5:1e9;
   if(age>FRESH_H)D.codes=[];
   const now=new Date().toISOString().slice(0,16);D.codes=D.codes.filter(x=>x.code&&!x.code.includes('*')&&(!x.ends||x.ends>now));
